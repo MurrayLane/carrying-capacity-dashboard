@@ -284,3 +284,6 @@ B156 committed (headers file; CSP meta; 51 tests). Results regeneration ended wi
 
 ## 2026-12-14 Cloudflare Pages chosen (decisions 153 to 156)
 A fresh clone builds with Cloudflare's settings (root web; npm ci && npm run build; output dist; Node 22 from web/.node-version): dist/_headers present, 29 data folders, 18 MB. Murray creates the Pages project and sets the DNS; nothing else is needed from the repository. Running: V58. NEXT: patch on V58 if needed; the About contact when Murray supplies it; the QUT reply is his to send.
+
+## 2026-12-14 V58 in; B155 follow-up running
+V58: every page number holds; fixes queued to B155: flagged counts 3 and 2 in the sentence; flags shown in the table; the "2011 published" link to release `2011` (baseline figures); layout at 1280 (population box, version dropdown, help marks, column headings, status wrap, change decimals). Running: B155 follow-up. NEXT: commit; the site is then ready; Murray's Cloudflare project, DNS, contact address, QUT reply.
