@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sortRegions, statusText, flipSentences, ratioText, changeText, millions, signedMillions, verdictNote } from '../src/since2011.js';
+import { sortRegions, statusText, verdictText, flagText, flipSentences, ratioText, changeText, millions, signedMillions, verdictNote } from '../src/since2011.js';
 import { verdictOf, parseCsv, buildSince2011, FILES } from '../scripts/since-2011-lib.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
@@ -100,33 +100,37 @@ test('the region table sorts by name, by capacity over population and by change,
   assert.equal(new Set(sortRegions(data.zones, 'change', 'long').map(z => z.zone)).size, 53);
 });
 
-test('status and number words', () => {
+test('status, verdict, flag and number words', () => {
   const z = name => data.zones.find(z => z.name === name).presets;
-  assert.equal(statusText(z('Corangamite').short), 'Under to over capacity: does not hold'); assert.equal(statusText(z('South West Qld').long), 'Over to under capacity: holds');
-  assert.equal(statusText(z('SA Arid Lands').short), 'Over to under capacity: flagged'); assert.equal(statusText(z('Swan').short), 'Over capacity in both');
-  assert.equal(ratioText(1.4919), '1.49'); assert.equal(ratioText(0.0029), '0.003'); assert.equal(changeText(34.8), '+34.8%'); assert.equal(changeText(-8.2), '-8.2%');
+  assert.deepEqual([statusText(z('Corangamite').short), verdictText(z('Corangamite').short), flagText(z('Corangamite').short)], ['Under to over', 'Does not hold', '-']);
+  assert.deepEqual([statusText(z('South West Qld').long), verdictText(z('South West Qld').long)], ['Over to under', 'Holds']);
+  assert.deepEqual([statusText(z('SA Arid Lands').short), verdictText(z('SA Arid Lands').short), flagText(z('SA Arid Lands').short)], ['Over to under', 'Flagged', 'Land']);
+  assert.deepEqual([statusText(z('Desert Channels').short), verdictText(z('Desert Channels').short), flagText(z('Desert Channels').short)], ['Over to under', 'Does not hold', 'Land']);
+  assert.deepEqual([statusText(z('Swan').short), verdictText(z('Swan').short), flagText(z('Swan').short)], ['Over both', '-', 'Land']);
+  assert.equal(ratioText(1.4919), '1.49'); assert.equal(ratioText(0.0029), '0.003');
+  assert.equal(changeText(34.8), '+35%'); assert.equal(changeText(-8.2), '-8.2%'); assert.equal(changeText(9.96), '+10.0%'); assert.equal(changeText(0), '0.0%'); assert.equal(changeText(1234.5), '+1,235%'); assert.equal(changeText(-100), '-100%'); assert.equal(changeText(-9.94), '-9.9%');
   assert.equal(millions(41503537), '41.5'); assert.equal(signedMillions(-598893), '-0.6'); assert.equal(signedMillions(2456649), '+2.5');
 });
 
 test('the sentences about flips carry the counts of the data file', () => {
   const [s, l] = flipSentences(data.national);
   assert.match(s, /^Short term: 8 of the 53 regions changed status \(7 from over to under capacity and 1 from under to over\)\./); assert.match(s, /No change is both free of a flag and robust to the range of 19 choices\./);
-  assert.match(s, /7 do not keep the 2025 status across the range; 1 is a land-definition case \(SA Arid Lands\)\./); assert.match(s, /On the 13 choices used in the first test, 2 were clean: Mackay Whitsunday and North Tasmania\./);
-  assert.match(l, /^Long term: 3 of the 53 regions changed status \(all from over to under capacity\)\. 1 change holds across the range of 19 choices \(South West Qld\)\. 2 do not keep the 2025 status across the range\./);
-  assert.equal(verdictNote(data.national.choices).length, 3);
+  assert.match(s, /3 of the 8 carry the land-definition flag \(Desert Channels, Southern Gulf and SA Arid Lands\)\. 7 do not keep the 2025 status across the range\./); assert.match(s, /On the 13 choices used in the first test, 2 were clean: Mackay Whitsunday and North Tasmania\./);
+  assert.match(l, /^Long term: 3 of the 53 regions changed status \(all from over to under capacity\)\. 1 change holds across the range of 19 choices \(South West Qld\)\. 2 of the 3 carry the land-definition flag \(Desert Channels and SA Arid Lands\)\. 2 do not keep the 2025 status across the range\./);
+  assert.equal(verdictNote(data.national.choices).length, 4);
 });
 
 test('the site opens on the corrected 2025 data, the baseline test names the 2011 release, and the 2011 method is one click away', () => {
   assert.equal(JSON.parse(read('releases/index.json')).default, '2025-fixed');
   assert.equal(JSON.parse(fs.readFileSync(path.join(here, '../public/data/releases.json'), 'utf8')).default, '2025-fixed');
   assert.match(read('web/test/baseline.test.js'), /public\/data\/2011\/model\.json/);
-  assert.match(read('web/src/pages.js'), /index\.html#r=2011-corrected/); assert.match(read('web/src/dashboard.js'), /index\.html#r=2011-corrected/);
+  assert.match(read('web/src/pages.js'), /index\.html#r=2011['\"]/); assert.match(read('web/src/dashboard.js'), /index\.html#r=2011['\"]/); assert.match(read('web/src/pages.js'), /the 2011 model as it ran on the old site/i);
 });
 
 test('page wording: no em dash, no typed numbers on the Since 2011 page, the contact placeholder, the corrections record, the papers line', () => {
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
   const files = [...walk(path.join(here, '../src')), ...fs.readdirSync(path.join(here, '..')).filter(f => f.endsWith('.html')).map(f => path.join(here, '..', f)), jsonPath, path.join(root, 'results/since_2011.csv')];
-  for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').includes('—'), `${f} has an em dash`);
+  for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').includes(String.fromCharCode(0x2014)), `${f} has an em dash`);
   const pages = read('web/src/pages.js'), mine = read('web/src/since2011.js');
   const since = pages.slice(pages.indexOf('export function mountChanges'), pages.indexOf('// Every version of the data and method is kept.')) + mine;
   const strings = (since.match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? []).filter(s => !/px|;\s|^'index|^'\.\.|data\/|^'[a-z0-9-]+'$/.test(s));

@@ -71,6 +71,7 @@ export function buildSince2011(text) {
     }
     zones.get(r.zone).presets[r.preset] = p;
   }
+  for (const z of zones.values()) for (const p of Object.values(z.presets)) if (p.flip && p.flag && p.flag !== 'land definition') throw new Error(`${z.name}: a status change carries the flag "${p.flag}"; the page words say land definition`);
   const list = [...zones.values()].sort((a, b) => a.zone - b.zone);
   if (list.filter(z => z.region).length !== 53 || list.filter(z => z.kind === 'state').length !== 7 || list.filter(z => z.kind === 'nation').length !== 1) throw new Error('expected 53 regions, 7 states and Australia');
   const nation = list.find(z => z.kind === 'nation');
@@ -84,7 +85,7 @@ export function buildSince2011(text) {
     national.flips[t] = {
       changed: fl.length, over_to_under: fl.filter(z => z.presets[t].flip === 'over to under').length, under_to_over: fl.filter(z => z.presets[t].flip === 'under to over').length,
       holds: by('holds').map(z => z.name), flagged: by('flagged').map(z => z.name), does_not_hold: by('does not hold').map(z => z.name),
-      carry_a_flag: fl.filter(z => z.presets[t].flag).length, not_robust: fl.filter(z => !z.presets[t].robust_to_range).length,
+      carry_a_flag: fl.filter(z => z.presets[t].flag).length, carry_a_flag_names: fl.filter(z => z.presets[t].flag).map(z => z.name), not_robust: fl.filter(z => !z.presets[t].robust_to_range).length,
       clean_and_robust_19: fl.filter(z => z.presets[t].verdict === 'holds').length,
       clean_and_robust_13: flips13.filter(f => f.term === t && f.flip && f['clean and robust'] === 'yes').map(f => f.name),
       source_19: FILES.flips, source_13: FILES.flips13,

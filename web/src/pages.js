@@ -3,7 +3,7 @@ import { h } from './lib.js';
 import { PARAMS, GROUPS, LAND } from './params.js';
 import { REPO } from './layout.js';
 import help from './data/help.json';
-import { TERMS, SORTS, verdictNote, ratioText, changeText, millions, signedMillions, statusText, sortRegions, flipSentences } from './since2011.js';
+import { TERMS, SORTS, verdictNote, ratioText, changeText, millions, signedMillions, statusText, verdictText, flagText, sortRegions, flipSentences } from './since2011.js';
 
 const THESIS = 'https://eprints.qut.edu.au/67485/';
 const trustedLinks = el => { el.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; }); return el; };
@@ -57,10 +57,10 @@ export function mountMethods(root) {
 export function mountChanges(root) {
   const body = h('div', {}, h('p', {}, 'Loading...'));
   const versions = h('div', {}, h('p', {}, 'Loading...'));
-  root.replaceChildren(page(
+  root.replaceChildren(h('div', { class: 'page wide' },
     h('h1', {}, 'Since 2011'),
     h('p', {}, 'This page sets two data sets side by side, both run on the same corrected method. The 2011 data are the zones, land areas, populations and yields of the thesis, with the errors found since corrected, and with the 2011 populations taken from the Australian Bureau of Statistics. The 2025 data are built from the newest sources. Capacity is the number of people a zone’s own land could support, and a zone is over capacity when its population is larger than that. The short-term settings are the usual diet and farming; the long-term settings are a lower-meat diet with organic farming and recycling.'),
-    h('div', { class: 'callout' }, 'The site opens on the 2025 data. The method as published in 2011 is one click away: ', h('a', { href: 'index.html#r=2011-corrected' }, 'open the 2011 published version'), '.'),
+    h('div', { class: 'callout' }, 'The site opens on the 2025 data. The 2011 model as it ran on the old site is one click away: ', h('a', { href: 'index.html#r=2011' }, 'open the 2011 final model'), '.'),
     body,
     h('h2', {}, 'Corrections'),
     h('p', {}, 'Errors found in the thesis model and the papers, with the evidence and the size of each, are listed in ', h('a', { href: `${REPO}/blob/main/ERRATA.md` }, 'the corrections record'), '.'),
@@ -81,7 +81,7 @@ async function fillSince(box) {
     const row = (label, f) => h('tr', {}, h('th', { scope: 'row' }, label), TERMS.flatMap(([t]) => ['then', 'now'].map(w => h('td', { class: 'num' }, f(t, w)))));
     const summary = h('table', { class: 'data' },
       h('caption', { class: 'scope-note', style: 'text-align:left;padding-bottom:4px' }, 'Australia, and the number of regions over capacity.'),
-      h('thead', {}, h('tr', {}, h('td', {}), TERMS.map(([, l]) => th(l, { colspan: 2 }))), h('tr', {}, h('td', {}), TERMS.flatMap(() => [th('2011', { class: 'num' }), th('2025', { class: 'num' })]))),
+      h('thead', {}, h('tr', {}, h('td', {}), TERMS.map(([, l]) => th(l, { colspan: 2, class: 'grp' }))), h('tr', {}, h('td', {}), TERMS.flatMap(() => [th('2011', { class: 'num' }), th('2025', { class: 'num' })]))),
       h('tbody', {},
         row('Population (millions)', (t, w) => millions(au[t].population[w])),
         row('Capacity (millions of people)', (t, w) => millions(au[t].capacity[w])),
@@ -98,17 +98,17 @@ async function fillSince(box) {
     const st = { key: 'name', term: 'short', dir: 'asc' };
     const sel = (label, id, opts, key) => h('label', { class: 'field', style: 'display:inline-block;margin:0 12px 8px 0' }, h('span', {}, label), h('select', { id, onchange: e => { st[key] = e.target.value; draw(); } }, opts.map(([v, l]) => h('option', { value: v }, l))));
     const tbody = h('tbody', {});
-    const cells = (z, t) => { const p = z.presets[t]; return [h('td', { class: 'num' }, ratioText(p.capacity_over_population.then)), h('td', { class: 'num' }, ratioText(p.capacity_over_population.now)), h('td', { class: 'num' }, changeText(p.change_pct)), h('td', {}, statusText(p))]; };
-    function draw() { tbody.replaceChildren(...sortRegions(d.zones, st.key, st.term, st.dir).map(z => h('tr', {}, h('th', { scope: 'row' }, z.name), TERMS.flatMap(([t]) => cells(z, t))))); }
+    const cells = (z, t) => { const p = z.presets[t]; return [h('td', { class: 'num' }, ratioText(p.capacity_over_population.then)), h('td', { class: 'num' }, ratioText(p.capacity_over_population.now)), h('td', { class: 'num' }, changeText(p.change_pct)), h('td', { class: 'nw' }, statusText(p)), h('td', { class: 'nw' }, verdictText(p)), h('td', { class: 'nw' }, flagText(p))]; };
+    function draw() { tbody.replaceChildren(...sortRegions(d.zones, st.key, st.term, st.dir).map(z => h('tr', {}, h('th', { scope: 'row', class: 'nw' }, z.name), TERMS.flatMap(([t]) => cells(z, t))))); }
     draw();
     const regions = h('div', {},
       h('div', {}, sel('Sort by', 'sort-key', SORTS, 'key'), sel('Term for the sort', 'sort-term', TERMS, 'term'), sel('Order', 'sort-dir', [['asc', 'Lowest first, or A to Z'], ['desc', 'Highest first, or Z to A']], 'dir')),
       h('div', { style: 'overflow-x:auto' }, h('table', { class: 'data' },
-        h('caption', { class: 'scope-note', style: 'text-align:left;padding-bottom:4px' }, `The ${n.regions_over.short.of} regions, 2011 against 2025. Capacity over population is capacity divided by population: above 1 is under capacity, below 1 is over capacity.`),
-        h('thead', {}, h('tr', {}, h('td', {}), TERMS.map(([, l]) => th(l, { colspan: 4 }))),
-          h('tr', {}, th('Region'), TERMS.flatMap(() => [th('2011', { class: 'num' }), th('2025', { class: 'num' }), th('Change in capacity', { class: 'num' }), th('Status')]))),
+        h('caption', { class: 'scope-note', style: 'text-align:left;padding-bottom:4px' }, `The ${n.regions_over.short.of} regions, 2011 against 2025. The columns headed 2011 and 2025 are capacity over population, and Change is the change in capacity. Capacity over population is capacity divided by population: above 1 is under capacity, below 1 is over capacity.`),
+        h('thead', {}, h('tr', {}, h('td', {}), TERMS.map(([, l]) => th(l, { colspan: 6, class: 'grp' }))),
+          h('tr', {}, th('Region'), TERMS.flatMap(() => [th('2011', { class: 'num' }), th('2025', { class: 'num' }), th('Change', { class: 'num' }), th('Status'), th('Verdict'), th('Flag')]))),
         tbody)),
-      h('p', { class: 'scope-note' }, `When a region changed status, the last word is the verdict on the range of ${n.choices.wide} sampled choices. `, verdictNote(n.choices).flatMap(([w, t]) => [h('b', {}, w), `: ${t} `])));
+      h('p', { class: 'scope-note' }, `When a region changed status, the verdict is the test on the range of ${n.choices.wide} sampled choices. The flag is shown for every region that carries one. `, verdictNote(n.choices).flatMap(([w, t]) => [h('b', {}, w), `: ${t} `])));
     box.replaceChildren(
       h('h2', {}, 'Australia'), summary,
       h('h2', {}, 'Regions that changed status'), h('ul', {}, flipSentences(n).map(t => h('li', {}, t))),
@@ -124,7 +124,7 @@ async function fillVersions(box) {
     const base = new URL(import.meta.env.BASE_URL, location.href).href;
     const m = await (await fetch(base + 'data/releases.json')).json();
     box.replaceChildren(
-      h('p', {}, 'Each version fixes the zones, the data and the method together. A published version is never edited: a correction or a refresh becomes a new version, so a saved link or a citation always shows what it showed when it was made. Versions differ only as described here, so the effect of each change can be told apart. The 2011 method as published is one click away: ', h('a', { href: 'index.html#r=2011-corrected' }, 'open the 2011 published version'), '.'),
+      h('p', {}, 'Each version fixes the zones, the data and the method together. A published version is never edited: a correction or a refresh becomes a new version, so a saved link or a citation always shows what it showed when it was made. Versions differ only as described here, so the effect of each change can be told apart. The 2011 model as it ran on the old site is one click away: ', h('a', { href: 'index.html#r=2011' }, 'open the 2011 final model'), '.'),
       ...m.releases.map(r => h('section', { class: 'card', style: 'margin-bottom:12px' },
         h('div', { class: 'card-h' }, h('h3', {}, r.label), h('span', { class: 'step' }, r.id === m.default ? 'default' : r.status)),
         h('p', {}, r.description),

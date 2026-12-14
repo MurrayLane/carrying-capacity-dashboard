@@ -51,8 +51,9 @@ export async function mountDashboard(root) {
     else el.zone.append(h('optgroup', { label: s.name }, opt(sid, `${s.name}, whole state`), s.children.map(c => opt(c, regions[c].name))));
   }
   for (const r of manifest.releases) el.release.append(h('option', { value: r.id, selected: r.id === releaseId }, r.label));
-  el.releaseNote.append(release.status === 'frozen' ? 'A fixed version: its results never change. ' : 'The current version. ', h('a', { href: 'changes.html#versions' }, 'What the versions are'), '.');
-  if (releaseId !== '2011-corrected') el.releaseNote.append(' The 2011 method as published: ', h('a', { href: 'index.html#r=2011-corrected' }, 'open the 2011 published version'), '.');
+  el.release.title = release.label;
+  el.releaseNote.append(`${release.label}. `, release.status === 'frozen' ? 'A fixed version: its results never change. ' : 'The current version. ', h('a', { href: 'changes.html#versions' }, 'What the versions are'), '.');
+  if (releaseId !== '2011') el.releaseNote.append(' The 2011 model as it ran on the old site: ', h('a', { href: 'index.html#r=2011' }, 'open the 2011 final model'), '.');
   el.release.addEventListener('change', () => {
     const q = new URLSearchParams(location.hash.replace(/^#/, '')); q.set('r', el.release.value);
     history.pushState(null, '', `#${q}`); location.reload();      // zones, data and method all belong to the version, so start it afresh
