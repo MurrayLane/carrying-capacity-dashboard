@@ -2,10 +2,10 @@
 
 The site is static files built by `npm run build` in `web/` (output `web/dist`). Two hosts work from the same repository.
 
-## Cloudflare Pages (recommended: it serves the security headers)
+## Cloudflare Pages (the chosen host, decision 153: it serves the security headers)
 
 1. Create a free Cloudflare account and a Pages project connected to the GitHub repository `MurrayLane/carrying-capacity-dashboard`, branch `main`.
-2. Build settings: root directory `web`; build command `npm ci && npm run build`; output directory `dist`; Node version 22 (set `NODE_VERSION=22` in the project's environment variables).
+2. Build settings: root directory `web`; build command `npm ci && npm run build`; output directory `dist`; Node version 22 (`web/.node-version` holds `22`, which Cloudflare reads; `NODE_VERSION=22` as an environment variable does the same).
 3. Custom domains: add `carryingcapacity.com.au`, `www.carryingcapacity.com.au` and `dashboard.carryingcapacity.com.au` in the Pages project; Cloudflare gives the DNS records to set at the registrar (a CNAME per name to the project's `pages.dev` address, or move the domain's nameservers to Cloudflare and it sets them itself). HTTPS is issued automatically.
 4. The file `web/public/_headers` is copied to `dist/_headers` and Cloudflare serves it, so every page returns `X-Frame-Options: DENY`, `Content-Security-Policy` with `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a `Permissions-Policy`.
 5. Keep the GitHub Action: it tests on every push; Cloudflare deploys on the same push.
