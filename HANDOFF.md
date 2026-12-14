@@ -287,3 +287,6 @@ A fresh clone builds with Cloudflare's settings (root web; npm ci && npm run bui
 
 ## 2026-12-14 V58 in; B155 follow-up running
 V58: every page number holds; fixes queued to B155: flagged counts 3 and 2 in the sentence; flags shown in the table; the "2011 published" link to release `2011` (baseline figures); layout at 1280 (population box, version dropdown, help marks, column headings, status wrap, change decimals). Running: B155 follow-up. NEXT: commit; the site is then ready; Murray's Cloudflare project, DNS, contact address, QUT reply.
+
+## 2026-12-14 site ready to publish
+B155 follow-up committed; 48 web tests pass; tree clean. The site is ready for the Cloudflare Pages project (web/HOSTING.md). Nothing running. Awaiting Murray: the Cloudflare project and DNS; his contact address for the About page (placeholder); the QUT reply (draft in chat); the gate 6 digest for the papers (still unanswered: D1 to D8 and the three small choices).
