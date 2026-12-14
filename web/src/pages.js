@@ -3,6 +3,7 @@ import { h } from './lib.js';
 import { PARAMS, GROUPS, LAND } from './params.js';
 import { REPO } from './layout.js';
 import help from './data/help.json';
+import { TERMS, SORTS, verdictNote, ratioText, changeText, millions, signedMillions, statusText, sortRegions, flipSentences } from './since2011.js';
 
 const THESIS = 'https://eprints.qut.edu.au/67485/';
 const trustedLinks = el => { el.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; }); return el; };
@@ -54,17 +55,66 @@ export function mountMethods(root) {
 }
 
 export function mountChanges(root) {
+  const body = h('div', {}, h('p', {}, 'Loading...'));
   const versions = h('div', {}, h('p', {}, 'Loading...'));
   root.replaceChildren(page(
     h('h1', {}, 'Since 2011'),
-    h('p', {}, 'This site currently runs the 2011 data set: the zones, land areas, populations and yields used in the thesis. A refreshed data set, using current sources, is being prepared.'),
-    h('div', { class: 'callout' }, 'Once the refresh is complete, this page will compare each zone then and now: carrying capacity, population, whether the zone has moved between under and over capacity, and how much of the change comes from population, land use and yields.'),
-    h('h2', {}, 'What is already fixed'),
-    h('p', {}, 'The complete output of the original 2011 program for all 60 zones and both default settings is saved in the repository, along with the script that produced it. This site reproduces every one of those 120 results: it is the test the rebuild had to pass.'),
-    h('ul', {}, [h('li', {}, h('a', { href: `${REPO}/blob/main/baseline/baseline_2011.csv` }, 'The 2011 results as a table')), h('li', {}, h('a', { href: `${REPO}/blob/main/SCOPE.md` }, 'The plan for the refresh')), h('li', {}, h('a', { href: `${REPO}/blob/main/PUBLICATIONS.md` }, 'How the comparison will be reported'))]),
+    h('p', {}, 'This page sets two data sets side by side, both run on the same corrected method. The 2011 data are the zones, land areas, populations and yields of the thesis, with the errors found since corrected, and with the 2011 populations taken from the Australian Bureau of Statistics. The 2025 data are built from the newest sources. Capacity is the number of people a zone’s own land could support, and a zone is over capacity when its population is larger than that. The short-term settings are the usual diet and farming; the long-term settings are a lower-meat diet with organic farming and recycling.'),
+    h('div', { class: 'callout' }, 'The site opens on the 2025 data. The method as published in 2011 is one click away: ', h('a', { href: 'index.html#r=2011-corrected' }, 'open the 2011 published version'), '.'),
+    body,
+    h('h2', {}, 'Corrections'),
+    h('p', {}, 'Errors found in the thesis model and the papers, with the evidence and the size of each, are listed in ', h('a', { href: `${REPO}/blob/main/ERRATA.md` }, 'the corrections record'), '.'),
     h('h2', { id: 'versions' }, 'Versions'),
-    versions));
+    versions,
+    h('p', { class: 'scope-note', style: 'margin-top:18px' }, 'Two journal papers on these results are in preparation.')));
+  fillSince(body);
   fillVersions(versions);
+}
+
+const dataUrl = name => new URL(import.meta.env.BASE_URL, location.href).href + `data/${name}`;
+const th = (text, attrs = {}) => h('th', { scope: 'col', ...attrs }, text);
+
+async function fillSince(box) {
+  try {
+    const d = await (await fetch(dataUrl('since_2011.json'))).json();
+    const n = d.national, au = n.australia;
+    const row = (label, f) => h('tr', {}, h('th', { scope: 'row' }, label), TERMS.flatMap(([t]) => ['then', 'now'].map(w => h('td', { class: 'num' }, f(t, w)))));
+    const summary = h('table', { class: 'data' },
+      h('caption', { class: 'scope-note', style: 'text-align:left;padding-bottom:4px' }, 'Australia, and the number of regions over capacity.'),
+      h('thead', {}, h('tr', {}, h('td', {}), TERMS.map(([, l]) => th(l, { colspan: 2 }))), h('tr', {}, h('td', {}), TERMS.flatMap(() => [th('2011', { class: 'num' }), th('2025', { class: 'num' })]))),
+      h('tbody', {},
+        row('Population (millions)', (t, w) => millions(au[t].population[w])),
+        row('Capacity (millions of people)', (t, w) => millions(au[t].capacity[w])),
+        row('Capacity over population', (t, w) => ratioText(au[t].capacity_over_population[w])),
+        row('Australia is', (t, w) => `${au[t].status[w]} capacity`),
+        row(`Regions over capacity (of ${n.regions_over.short.of})`, (t, w) => n.regions_over[t][w])));
+    const changed = h('table', { class: 'data' },
+      h('caption', { class: 'scope-note', style: 'text-align:left;padding-bottom:4px' }, 'What moved Australia’s capacity between 2011 and 2025, in millions of people. Each group is the average over every order in which the layers of change can be added.'),
+      h('thead', {}, h('tr', {}, th('Source of change'), TERMS.map(([, l]) => th(l, { class: 'num' })))),
+      h('tbody', {}, n.what_changed.groups.map(g => h('tr', {}, h('th', { scope: 'row' }, g.label), TERMS.map(([t]) => h('td', { class: 'num' }, signedMillions(g[t]))))),
+        h('tr', {}, h('th', { scope: 'row' }, 'Change in capacity'), TERMS.map(([t]) => h('td', { class: 'num' }, h('b', {}, signedMillions(n.what_changed.total[t])))))));
+
+    // the table of regions, sortable
+    const st = { key: 'name', term: 'short', dir: 'asc' };
+    const sel = (label, id, opts, key) => h('label', { class: 'field', style: 'display:inline-block;margin:0 12px 8px 0' }, h('span', {}, label), h('select', { id, onchange: e => { st[key] = e.target.value; draw(); } }, opts.map(([v, l]) => h('option', { value: v }, l))));
+    const tbody = h('tbody', {});
+    const cells = (z, t) => { const p = z.presets[t]; return [h('td', { class: 'num' }, ratioText(p.capacity_over_population.then)), h('td', { class: 'num' }, ratioText(p.capacity_over_population.now)), h('td', { class: 'num' }, changeText(p.change_pct)), h('td', {}, statusText(p))]; };
+    function draw() { tbody.replaceChildren(...sortRegions(d.zones, st.key, st.term, st.dir).map(z => h('tr', {}, h('th', { scope: 'row' }, z.name), TERMS.flatMap(([t]) => cells(z, t))))); }
+    draw();
+    const regions = h('div', {},
+      h('div', {}, sel('Sort by', 'sort-key', SORTS, 'key'), sel('Term for the sort', 'sort-term', TERMS, 'term'), sel('Order', 'sort-dir', [['asc', 'Lowest first, or A to Z'], ['desc', 'Highest first, or Z to A']], 'dir')),
+      h('div', { style: 'overflow-x:auto' }, h('table', { class: 'data' },
+        h('caption', { class: 'scope-note', style: 'text-align:left;padding-bottom:4px' }, `The ${n.regions_over.short.of} regions, 2011 against 2025. Capacity over population is capacity divided by population: above 1 is under capacity, below 1 is over capacity.`),
+        h('thead', {}, h('tr', {}, h('td', {}), TERMS.map(([, l]) => th(l, { colspan: 4 }))),
+          h('tr', {}, th('Region'), TERMS.flatMap(() => [th('2011', { class: 'num' }), th('2025', { class: 'num' }), th('Change in capacity', { class: 'num' }), th('Status')]))),
+        tbody)),
+      h('p', { class: 'scope-note' }, `When a region changed status, the last word is the verdict on the range of ${n.choices.wide} sampled choices. `, verdictNote(n.choices).flatMap(([w, t]) => [h('b', {}, w), `: ${t} `])));
+    box.replaceChildren(
+      h('h2', {}, 'Australia'), summary,
+      h('h2', {}, 'Regions that changed status'), h('ul', {}, flipSentences(n).map(t => h('li', {}, t))),
+      h('h2', {}, 'What changed in Australia’s capacity'), changed,
+      h('h2', {}, `The ${n.regions_over.short.of} regions`), regions);
+  } catch (e) { box.replaceChildren(h('p', { class: 'err' }, `The comparison could not be loaded: ${e.message}`)); }
 }
 
 // Every version of the data and method is kept. A version that has been published is never edited; a correction or a
@@ -74,7 +124,7 @@ async function fillVersions(box) {
     const base = new URL(import.meta.env.BASE_URL, location.href).href;
     const m = await (await fetch(base + 'data/releases.json')).json();
     box.replaceChildren(
-      h('p', {}, 'Each version fixes the zones, the data and the method together. A published version is never edited: a correction or a refresh becomes a new version, so a saved link or a citation always shows what it showed when it was made. Versions differ only as described here, so the effect of each change can be told apart.'),
+      h('p', {}, 'Each version fixes the zones, the data and the method together. A published version is never edited: a correction or a refresh becomes a new version, so a saved link or a citation always shows what it showed when it was made. Versions differ only as described here, so the effect of each change can be told apart. The 2011 method as published is one click away: ', h('a', { href: 'index.html#r=2011-corrected' }, 'open the 2011 published version'), '.'),
       ...m.releases.map(r => h('section', { class: 'card', style: 'margin-bottom:12px' },
         h('div', { class: 'card-h' }, h('h3', {}, r.label), h('span', { class: 'step' }, r.id === m.default ? 'default' : r.status)),
         h('p', {}, r.description),
@@ -95,7 +145,7 @@ export function mountAbout(root) {
     h('h2', {}, 'Open code and data'),
     h('p', {}, 'The code is under the MIT licence. The workbook, data layers and results are under Creative Commons Attribution 4.0. Everything is in the ', h('a', { href: REPO }, 'repository'), ', including the plan, the audit of the model and the saved 2011 results.'),
     h('h2', {}, 'Questions and corrections'),
-    h('p', {}, 'Please raise them as an ', h('a', { href: `${REPO}/issues` }, 'issue on the repository'), '. A contact address will be added here.'),
+    h('p', {}, 'Please raise them as an ', h('a', { href: `${REPO}/issues` }, 'issue on the repository'), '. Contact: [address to be supplied by the author]'),
     h('h2', {}, 'Acknowledgements'),
     h('p', {}, 'The original dashboard was built at the QUT Institute for Future Environments. Data come from the Australian Bureau of Statistics, ABARES, the National Health and Medical Research Council and the other sources listed under Methods.'),
     h('h2', {}, 'Disclaimer'),

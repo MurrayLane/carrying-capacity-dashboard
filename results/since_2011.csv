@@ -1,0 +1,121 @@
+zone,name,kind,region,parent,preset,population_2011,population_2025,capacity_2011,capacity_2025,capacity_over_population_2011,capacity_over_population_2025,status_2011,status_2025,capacity_change_pct,status_change,flip_verdict,flag,release_2011,release_2025
+1,Australia,nation,0,,short,22326388,27608200,33307814,41503537,1.4919,1.5033,under,under,24.6,,,,2011-fixed-3,2025-fixed
+1,Australia,nation,0,,long,22326388,27608200,15350146,15623209,0.6875,0.5659,over,over,1.8,,,,2011-fixed-3,2025-fixed
+2,NSW-ACT,state,0,1,short,7586092,9076673,8349429,10566157,1.1006,1.1641,under,under,26.5,,,,2011-fixed-3,2025-fixed
+2,NSW-ACT,state,0,1,long,7586092,9076673,2147640,2457622,0.2831,0.2708,over,over,14.4,,,,2011-fixed-3,2025-fixed
+3,Border Rivers - Gwydir,region,1,2,short,52879,52172,1044801,1423481,19.7583,27.2844,under,under,36.2,,,,2011-fixed-3,2025-fixed
+3,Border Rivers - Gwydir,region,1,2,long,52879,52172,191540,239878,3.6222,4.5978,under,under,25.2,,,,2011-fixed-3,2025-fixed
+4,Central West NSW,region,1,2,short,196859,217363,1333553,1798009,6.7742,8.2719,under,under,34.8,,,,2011-fixed-3,2025-fixed
+4,Central West NSW,region,1,2,long,196859,217363,279562,345513,1.4201,1.5896,under,under,23.6,,,,2011-fixed-3,2025-fixed
+5,Hawkesbury - Nepean - Sydney,region,1,2,short,4394612,5401609,66198,46572,0.0151,0.0086,over,over,-29.6,,,land definition,2011-fixed-3,2025-fixed
+5,Hawkesbury - Nepean - Sydney,region,1,2,long,4394612,5401609,7186,6106,0.0016,0.0011,over,over,-15,,,land definition,2011-fixed-3,2025-fixed
+6,Hunter - Central Rivers,region,1,2,short,1006966,1170926,155260,149229,0.1542,0.1274,over,over,-3.9,,,,2011-fixed-3,2025-fixed
+6,Hunter - Central Rivers,region,1,2,long,1006966,1170926,16385,20950,0.0163,0.0179,over,over,27.9,,,,2011-fixed-3,2025-fixed
+7,Lachlan,region,1,2,short,91489,91939,1186022,1642204,12.9635,17.8619,under,under,38.5,,,,2011-fixed-3,2025-fixed
+7,Lachlan,region,1,2,long,91489,91939,229850,289903,2.5123,3.1532,under,under,26.1,,,,2011-fixed-3,2025-fixed
+8,Lower Murray Darling,region,1,2,short,28081,27189,74747,111811,2.6619,4.1124,under,under,49.6,,,,2011-fixed-3,2025-fixed
+8,Lower Murray Darling,region,1,2,long,28081,27189,15953,24187,0.5681,0.8896,over,over,51.6,,,,2011-fixed-3,2025-fixed
+9,Murray,region,1,2,short,105924,121808,752498,905523,7.1041,7.434,under,under,20.3,,,,2011-fixed-3,2025-fixed
+9,Murray,region,1,2,long,105924,121808,154007,151868,1.4539,1.2468,under,under,-1.4,,,,2011-fixed-3,2025-fixed
+10,Murrumbidgee - ACT,region,1,2,short,597750,738895,1185593,1533929,1.9834,2.076,under,under,29.4,,,,2011-fixed-3,2025-fixed
+10,Murrumbidgee - ACT,region,1,2,long,597750,738895,279405,303975,0.4674,0.4114,over,over,8.8,,,,2011-fixed-3,2025-fixed
+11,Namoi,region,1,2,short,97973,105523,875976,1317029,8.941,12.481,under,under,50.3,,,,2011-fixed-3,2025-fixed
+11,Namoi,region,1,2,long,97973,105523,206701,259161,2.1098,2.456,under,under,25.4,,,,2011-fixed-3,2025-fixed
+12,Northern Rivers,region,1,2,short,533129,602737,296825,268821,0.5568,0.446,over,over,-9.4,,,,2011-fixed-3,2025-fixed
+12,Northern Rivers,region,1,2,long,533129,602737,37839,37497,0.071,0.0622,over,over,-0.9,,,,2011-fixed-3,2025-fixed
+13,Southern Rivers,region,1,2,short,467960,536591,24942,29901,0.0533,0.0557,over,over,19.9,,,,2011-fixed-3,2025-fixed
+13,Southern Rivers,region,1,2,long,467960,536591,3465,5400,0.0074,0.0101,over,over,55.8,,,,2011-fixed-3,2025-fixed
+14,Western NSW,region,1,2,short,12470,9921,318184,402411,25.5159,40.5615,under,under,26.5,,,,2011-fixed-3,2025-fixed
+14,Western NSW,region,1,2,long,12470,9921,42506,60483,3.4087,6.0964,under,under,42.3,,,,2011-fixed-3,2025-fixed
+15,VIC,state,0,1,short,5537815,7073857,5345825,6171531,0.9653,0.8724,over,over,15.4,,,,2011-fixed-3,2025-fixed
+15,VIC,state,0,1,long,5537815,7073857,804809,1187454,0.1453,0.1679,over,over,47.5,,,,2011-fixed-3,2025-fixed
+16,Corangamite,region,1,15,short,371119,496373,522652,492833,1.4083,0.9929,under,over,-5.7,under to over,does not hold,,2011-fixed-3,2025-fixed
+16,Corangamite,region,1,15,long,371119,496373,39590,53887,0.1067,0.1086,over,over,36.1,,,,2011-fixed-3,2025-fixed
+17,East Gippsland,region,1,15,short,41545,48187,30871,31542,0.7431,0.6546,over,over,2.2,,,,2011-fixed-3,2025-fixed
+17,East Gippsland,region,1,15,long,41545,48187,2249,2847,0.0541,0.0591,over,over,26.6,,,,2011-fixed-3,2025-fixed
+18,Glenelg Hopkins,region,1,15,short,123097,131649,833527,893672,6.7713,6.7883,under,under,7.2,,,,2011-fixed-3,2025-fixed
+18,Glenelg Hopkins,region,1,15,long,123097,131649,74776,104275,0.6075,0.7921,over,over,39.4,,,,2011-fixed-3,2025-fixed
+19,Goulburn Broken,region,1,15,short,177479,207455,498595,618561,2.8093,2.9817,under,under,24.1,,,,2011-fixed-3,2025-fixed
+19,Goulburn Broken,region,1,15,long,177479,207455,42830,93646,0.2413,0.4514,over,over,118.6,,,,2011-fixed-3,2025-fixed
+20,Mallee,region,1,15,short,61791,66920,190457,261915,3.0823,3.9139,under,under,37.5,,,,2011-fixed-3,2025-fixed
+20,Mallee,region,1,15,long,61791,66920,46614,60610,0.7544,0.9057,over,over,30,,,,2011-fixed-3,2025-fixed
+21,North Central Vic,region,1,15,short,224665,258682,639920,780560,2.8483,3.0175,under,under,22,,,,2011-fixed-3,2025-fixed
+21,North Central Vic,region,1,15,long,224665,258682,101079,129812,0.4499,0.5018,over,over,28.4,,,,2011-fixed-3,2025-fixed
+22,North East Vic,region,1,15,short,98604,114355,105525,129164,1.0702,1.1295,under,under,22.4,,,,2011-fixed-3,2025-fixed
+22,North East Vic,region,1,15,long,98604,114355,9476,14429,0.0961,0.1262,over,over,52.3,,,,2011-fixed-3,2025-fixed
+23,Port Phillip and Westernport,region,1,15,short,4212843,5495838,139860,120319,0.0332,0.0219,over,over,-14,,,,2011-fixed-3,2025-fixed
+23,Port Phillip and Westernport,region,1,15,long,4212843,5495838,12204,11353,0.0029,0.0021,over,over,-7,,,,2011-fixed-3,2025-fixed
+24,West Gippsland,region,1,15,short,178919,206969,68311,64682,0.3818,0.3125,over,over,-5.3,,,,2011-fixed-3,2025-fixed
+24,West Gippsland,region,1,15,long,178919,206969,5777,6841,0.0323,0.0331,over,over,18.4,,,,2011-fixed-3,2025-fixed
+25,Wimmera,region,1,15,short,47753,47429,367820,456411,7.7026,9.623,under,under,24.1,,,,2011-fixed-3,2025-fixed
+25,Wimmera,region,1,15,long,47753,47429,64029,84484,1.3408,1.7813,under,under,31.9,,,,2011-fixed-3,2025-fixed
+26,QLD,state,0,1,short,4476810,5669806,6738831,8999055,1.5053,1.5872,under,under,33.5,,,,2011-fixed-3,2025-fixed
+26,QLD,state,0,1,long,4476810,5669806,930892,1507500,0.2079,0.2659,over,over,61.9,,,,2011-fixed-3,2025-fixed
+27,Border Rvs Maranoa-Balonne,region,1,26,short,41683,41868,944822,1314708,22.6668,31.4013,under,under,39.1,,,,2011-fixed-3,2025-fixed
+27,Border Rvs Maranoa-Balonne,region,1,26,long,41683,41868,227663,297527,5.4618,7.1063,under,under,30.7,,,,2011-fixed-3,2025-fixed
+28,Burdekin,region,1,26,short,230763,258299,572379,684644,2.4804,2.6506,under,under,19.6,,,,2011-fixed-3,2025-fixed
+28,Burdekin,region,1,26,long,230763,258299,89974,88587,0.3899,0.343,over,over,-1.5,,,,2011-fixed-3,2025-fixed
+29,Burnett Mary,region,1,26,short,309314,372757,441343,522279,1.4268,1.4011,under,under,18.3,,,,2011-fixed-3,2025-fixed
+29,Burnett Mary,region,1,26,long,309314,372757,69106,92564,0.2234,0.2483,over,over,33.9,,,,2011-fixed-3,2025-fixed
+30,Cape York,region,1,26,short,22770,24357,5921,4452,0.26,0.1828,over,over,-24.8,,,,2011-fixed-3,2025-fixed
+30,Cape York,region,1,26,long,22770,24357,791,1176,0.0347,0.0483,over,over,48.7,,,,2011-fixed-3,2025-fixed
+31,Condamine,region,1,26,short,182623,214569,566300,750793,3.1009,3.4991,under,under,32.6,,,,2011-fixed-3,2025-fixed
+31,Condamine,region,1,26,long,182623,214569,137603,160935,0.7535,0.75,over,over,17,,,,2011-fixed-3,2025-fixed
+32,Desert Channels,region,1,26,short,12247,10875,12044,92671,0.9835,8.5215,over,under,669.4,over to under,does not hold,land definition,2011-fixed-3,2025-fixed
+32,Desert Channels,region,1,26,long,12247,10875,2890,26847,0.236,2.4687,over,under,829,over to under,does not hold,land definition,2011-fixed-3,2025-fixed
+33,Fitzroy,region,1,26,short,235629,260485,1423394,1424750,6.0408,5.4696,under,under,0.1,,,,2011-fixed-3,2025-fixed
+33,Fitzroy,region,1,26,long,235629,260485,191866,238653,0.8143,0.9162,over,over,24.4,,,,2011-fixed-3,2025-fixed
+34,Mackay Whitsunday,region,1,26,short,134322,153841,125339,199114,0.9331,1.2943,over,under,58.9,over to under,does not hold,,2011-fixed-3,2025-fixed
+34,Mackay Whitsunday,region,1,26,long,134322,153841,41708,56263,0.3105,0.3657,over,over,34.9,,,,2011-fixed-3,2025-fixed
+35,Northern Gulf,region,1,26,short,9406,9846,99370,236026,10.5645,23.9717,under,under,137.5,,,land definition,2011-fixed-3,2025-fixed
+35,Northern Gulf,region,1,26,long,9406,9846,14797,33553,1.5732,3.4078,under,under,126.8,,,land definition,2011-fixed-3,2025-fixed
+36,South East Qld,region,1,26,short,3011858,4003360,175978,183501,0.0584,0.0458,over,over,4.3,,,,2011-fixed-3,2025-fixed
+36,South East Qld,region,1,26,long,3011858,4003360,15724,19136,0.0052,0.0048,over,over,21.7,,,,2011-fixed-3,2025-fixed
+37,South West Qld,region,1,26,short,8444,7109,39866,109012,4.7212,15.3343,under,under,173.4,,,,2011-fixed-3,2025-fixed
+37,South West Qld,region,1,26,long,8444,7109,6848,23533,0.8109,3.3103,over,under,243.6,over to under,holds,,2011-fixed-3,2025-fixed
+38,Southern Gulf,region,1,26,short,30866,27303,10842,46690,0.3513,1.7101,over,under,330.6,over to under,does not hold,land definition,2011-fixed-3,2025-fixed
+38,Southern Gulf,region,1,26,long,30866,27303,2635,14035,0.0854,0.5141,over,over,432.6,,,land definition,2011-fixed-3,2025-fixed
+39,Wet Tropics,region,1,26,short,246885,285138,189537,315100,0.7677,1.1051,over,under,66.2,over to under,does not hold,,2011-fixed-3,2025-fixed
+39,Wet Tropics,region,1,26,long,246885,285138,77587,94635,0.3143,0.3319,over,over,22,,,,2011-fixed-3,2025-fixed
+40,SA,state,0,1,short,1639287,1902338,1776864,2055085,1.0839,1.0803,under,under,15.7,,,,2011-fixed-3,2025-fixed
+40,SA,state,0,1,long,1639287,1902338,790425,806292,0.4822,0.4238,over,over,2,,,,2011-fixed-3,2025-fixed
+41,Adelaide - Mount Lofty Ranges,region,1,40,short,1292074,1517604,121870,152207,0.0943,0.1003,over,over,24.9,,,,2011-fixed-3,2025-fixed
+41,Adelaide - Mount Lofty Ranges,region,1,40,long,1292074,1517604,35725,48161,0.0276,0.0317,over,over,34.8,,,,2011-fixed-3,2025-fixed
+42,Alinytjara Wilurara,region,1,40,short,2446,2485,377,0,0.154,0,over,over,-100,,,land definition,2011-fixed-3,2025-fixed
+42,Alinytjara Wilurara,region,1,40,long,2446,2485,171,0,0.0697,0,over,over,-100,,,land definition,2011-fixed-3,2025-fixed
+43,Eyre Peninsula,region,1,40,short,57595,59255,217967,384476,3.7845,6.4885,under,under,76.4,,,,2011-fixed-3,2025-fixed
+43,Eyre Peninsula,region,1,40,long,57595,59255,86971,139828,1.51,2.3598,under,under,60.8,,,,2011-fixed-3,2025-fixed
+44,Kangaroo Island,region,1,40,short,4522,5212,65565,30184,14.4991,5.7913,under,under,-54,,,,2011-fixed-3,2025-fixed
+44,Kangaroo Island,region,1,40,long,4522,5212,9275,5222,2.0511,1.0018,under,under,-43.7,,,,2011-fixed-3,2025-fixed
+45,Northern and Yorke,region,1,40,short,86691,92250,284922,367665,3.2866,3.9855,under,under,29,,,older 2011 boundary,2011-fixed-3,2025-fixed
+45,Northern and Yorke,region,1,40,long,86691,92250,89933,94288,1.0374,1.0221,under,under,4.8,,,older 2011 boundary,2011-fixed-3,2025-fixed
+46,SA Arid Lands,region,1,40,short,10613,8049,2164,28609,0.2039,3.5544,over,under,1222,over to under,flagged,land definition,2011-fixed-3,2025-fixed
+46,SA Arid Lands,region,1,40,long,10613,8049,420,8217,0.0396,1.0209,over,under,1856.4,over to under,does not hold,land definition,2011-fixed-3,2025-fixed
+47,SA Murray Darling Basin,region,1,40,short,118534,145343,310980,422423,2.6236,2.9064,under,under,35.8,,,older 2011 boundary,2011-fixed-3,2025-fixed
+47,SA Murray Darling Basin,region,1,40,long,118534,145343,122251,150674,1.0314,1.0367,under,under,23.2,,,older 2011 boundary,2011-fixed-3,2025-fixed
+48,South East SA,region,1,40,short,66812,72140,677939,731874,10.147,10.1452,under,under,8,,,,2011-fixed-3,2025-fixed
+48,South East SA,region,1,40,long,66812,72140,82564,96975,1.2358,1.3443,under,under,17.5,,,,2011-fixed-3,2025-fixed
+49,WA,state,0,1,short,2353409,3044382,3175152,3110186,1.3492,1.0216,under,under,-2,,,,2011-fixed-3,2025-fixed
+49,WA,state,0,1,long,2353409,3044382,1959889,1642907,0.8328,0.5397,over,over,-16.2,,,,2011-fixed-3,2025-fixed
+50,Avon,region,1,49,short,60913,69727,971132,1080065,15.9429,15.4899,under,under,11.2,,,,2011-fixed-3,2025-fixed
+50,Avon,region,1,49,long,60913,69727,493429,506614,8.1005,7.2657,under,under,2.7,,,,2011-fixed-3,2025-fixed
+51,Northern Agricultural,region,1,49,short,63998,71489,416560,522201,6.509,7.3046,under,under,25.4,,,,2011-fixed-3,2025-fixed
+51,Northern Agricultural,region,1,49,long,63998,71489,246732,276186,3.8553,3.8633,under,under,11.9,,,,2011-fixed-3,2025-fixed
+52,Rangelands,region,1,49,short,155810,157948,111241,167279,0.714,1.0591,over,under,50.4,over to under,does not hold,,2011-fixed-3,2025-fixed
+52,Rangelands,region,1,49,long,155810,157948,29027,49387,0.1863,0.3127,over,over,70.1,,,,2011-fixed-3,2025-fixed
+53,South Coast WA,region,1,49,short,65964,76672,1052712,1332135,15.9589,17.3745,under,under,26.5,,,,2011-fixed-3,2025-fixed
+53,South Coast WA,region,1,49,long,65964,76672,541206,618933,8.2046,8.0725,under,under,14.4,,,,2011-fixed-3,2025-fixed
+54,South West WA,region,1,49,short,290406,399099,982408,1023364,3.3829,2.5642,under,under,4.2,,,,2011-fixed-3,2025-fixed
+54,South West WA,region,1,49,long,290406,399099,476010,431529,1.6391,1.0813,under,under,-9.3,,,,2011-fixed-3,2025-fixed
+55,Swan,region,1,49,short,1716318,2269447,170101,6495,0.0991,0.0029,over,over,-96.2,,,land definition,2011-fixed-3,2025-fixed
+55,Swan,region,1,49,long,1716318,2269447,85249,2371,0.0497,0.001,over,over,-97.2,,,land definition,2011-fixed-3,2025-fixed
+56,TAS,state,0,1,short,511483,576261,256347,318155,0.5012,0.5521,over,over,24.1,,,,2011-fixed-3,2025-fixed
+56,TAS,state,0,1,long,511483,576261,46394,62940,0.0907,0.1092,over,over,35.7,,,,2011-fixed-3,2025-fixed
+57,North Tasmania,region,1,56,short,143631,156393,139165,187593,0.9689,1.1995,over,under,34.8,over to under,does not hold,,2011-fixed-3,2025-fixed
+57,North Tasmania,region,1,56,long,143631,156393,36954,58798,0.2573,0.376,over,over,59.1,,,,2011-fixed-3,2025-fixed
+58,North West Tasmania,region,1,56,short,114084,120091,77457,98556,0.6789,0.8207,over,over,27.2,,,,2011-fixed-3,2025-fixed
+58,North West Tasmania,region,1,56,long,114084,120091,23290,36083,0.2041,0.3005,over,over,54.9,,,,2011-fixed-3,2025-fixed
+59,South Tasmania,region,1,56,short,253768,299777,52877,52144,0.2084,0.1739,over,over,-1.4,,,,2011-fixed-3,2025-fixed
+59,South Tasmania,region,1,56,long,253768,299777,11408,12441,0.045,0.0415,over,over,9.1,,,,2011-fixed-3,2025-fixed
+60,NT,state,1,1,short,231618,264883,34965,60183,0.151,0.2272,over,over,72.1,,,,2011-fixed-3,2025-fixed
+60,NT,state,1,1,long,231618,264883,5473,12921,0.0236,0.0488,over,over,136.1,,,,2011-fixed-3,2025-fixed

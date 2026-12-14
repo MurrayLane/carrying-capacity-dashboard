@@ -52,6 +52,7 @@ export async function mountDashboard(root) {
   }
   for (const r of manifest.releases) el.release.append(h('option', { value: r.id, selected: r.id === releaseId }, r.label));
   el.releaseNote.append(release.status === 'frozen' ? 'A fixed version: its results never change. ' : 'The current version. ', h('a', { href: 'changes.html#versions' }, 'What the versions are'), '.');
+  if (releaseId !== '2011-corrected') el.releaseNote.append(' The 2011 method as published: ', h('a', { href: 'index.html#r=2011-corrected' }, 'open the 2011 published version'), '.');
   el.release.addEventListener('change', () => {
     const q = new URLSearchParams(location.hash.replace(/^#/, '')); q.set('r', el.release.value);
     history.pushState(null, '', `#${q}`); location.reload();      // zones, data and method all belong to the version, so start it afresh
@@ -222,7 +223,7 @@ export async function mountDashboard(root) {
     // compare container, actions, notes
     el.compare = h('section', { class: 'card' }); kids.push(el.compare);
     kids.push(h('section', { class: 'card' }, h('div', { class: 'actions' }, btn('Copy link to this scenario', copyLink), btn('Download results (CSV)', downloadCsv)),
-      h('p', { class: 'vintage', style: 'margin-top:10px' }, `This is the "${release.label}" version: land use, population and yields from ABS sources for 2006 to 2010, with the model workbook as published with the thesis. A refreshed data set is planned; see `, h('a', { href: 'changes.html' }, 'Since 2011'), '.')));
+      h('p', { class: 'vintage', style: 'margin-top:10px' }, (releaseId.startsWith('2011') ? `This is the "${release.label}" version: land use, population and yields from ABS sources for 2006 to 2010, with the model workbook as published with the thesis. See ` : `This is the "${release.label}" version. See `), h('a', { href: 'changes.html' }, 'Since 2011'), ' for how the data sets compare.')));
     el.details.replaceChildren(...kids);
   }
 
@@ -258,7 +259,7 @@ export async function mountDashboard(root) {
   async function copyLink() { try { await navigator.clipboard.writeText(location.href); toast('Link copied'); } catch { prompt('Copy this link', location.href); } }
   function downloadCsv() {
     if (!last) return; const { reg, sel, main: r } = last; const q = v => `"${String(v).replaceAll('"', '""')}"`;
-    const lines = [['# Carrying Capacity Dashboard'], [`# Version: ${release.label} (${releaseId}); ${data.layer}; land use, population and yields from ABS sources, 2006 to 2010`], [`# Scenario link: ${location.href}`], ['# Percent parameters are fractions in the model; shown here as displayed on the page'], [], ['item', 'value', 'unit']];
+    const lines = [['# Carrying Capacity Dashboard'], [`# Version: ${release.label} (${releaseId}); ${data.layer}${releaseId.startsWith('2011') ? '; land use, population and yields from ABS sources, 2006 to 2010' : ''}`], [`# Scenario link: ${location.href}`], ['# Percent parameters are fractions in the model; shown here as displayed on the page'], [], ['item', 'value', 'unit']];
     lines.push(['zone', reg.name, ''], ['preset', st.preset, '']);
     LAND.forEach(l => lines.push([l.label, Math.round(sel[l.key]), 'km2'])); lines.push(['Current population', Math.round(sel.population), 'people']);
     Object.keys(PARAMS).forEach(k => lines.push([PARAMS[k].caption, shown(k, sel[k]), PARAMS[k].unit.trim() || 'level']));

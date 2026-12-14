@@ -1,0 +1,54 @@
+// What the "Since 2011" page says about the data in data/since_2011.json: formatting, sorting and the sentences built from the numbers.
+// Pure functions (no page code), so tests can run them. Every number comes from the data file; none is typed here.
+import { fmt1 } from './lib.js';
+
+export const TERMS = [['short', 'Short term'], ['long', 'Long term']];
+export const SORTS = [['name', 'Region name'], ['ratio', 'Capacity over population in 2025'], ['change', 'Change in capacity']];
+
+/** Capacity over population: two decimals, three for the very small ones. */
+export const ratioText = v => (!Number.isFinite(v) ? '-' : v !== 0 && Math.abs(v) < 0.1 ? v.toFixed(3) : v.toFixed(2));
+export const changeText = v => (!Number.isFinite(v) ? '-' : `${v > 0 ? '+' : ''}${fmt1(v)}%`);
+export const millions = (v, digits = 1) => (Number.isFinite(v) ? (v / 1e6).toLocaleString('en-AU', { minimumFractionDigits: digits, maximumFractionDigits: digits }) : '-');
+export const signedMillions = (v, digits = 1) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${millions(v, digits)}` : '-');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The status of a region in one preset, in plain words: the same in both years, or changed with the verdict on the range. */
+export function statusText(p) {
+  if (!p.flip) return `${cap(p.status.then)} capacity in both`;
+  return `${cap(p.flip)} capacity: ${p.verdict}`;
+}
+export const verdictNote = c => [
+  ['Holds', `the 2025 status is the same across the range of the ${c.wide} sampled choices, and the change is not a land-definition or boundary case.`],
+  ['Does not hold', 'the 2025 status is not the same across that range.'],
+  ['Flagged', 'the 2025 status holds across the range, but the change comes from a different land definition, not from a different use of the land.'],
+];
+
+/** The 53 regions, sorted by name, by capacity over population in 2025, or by change in capacity, for one term. Regions with no value go last. */
+export function sortRegions(zones, key, term, direction = 'asc') {
+  const rows = zones.filter(z => z.region);
+  const val = z => (key === 'ratio' ? z.presets[term].capacity_over_population.now : key === 'change' ? z.presets[term].change_pct : z.name);
+  const sign = direction === 'desc' ? -1 : 1;
+  return rows.map((z, i) => ({ z, i, v: val(z) })).sort((a, b) => {
+    const an = a.v == null, bn = b.v == null; if (an || bn) return an === bn ? a.i - b.i : an ? 1 : -1;
+    const c = key === 'name' ? a.v.localeCompare(b.v, 'en-AU') : a.v - b.v;
+    return c * sign || a.i - b.i;
+  }).map(x => x.z);
+}
+
+const list = names => (names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+/** The sentences about regions that changed status, one per term, built from the national summary. */
+export function flipSentences(national) {
+  return TERMS.map(([t, label]) => {
+    const f = national.flips[t], of = national.regions_over[t].of, c = national.choices;
+    const dir = f.under_to_over ? `${f.over_to_under} from over to under capacity and ${f.under_to_over} from under to over` : f.over_to_under === f.changed ? 'all from over to under capacity' : `${f.over_to_under} from over to under capacity`;
+    const parts = [`${label}: ${f.changed} of the ${of} regions changed status (${dir}).`];
+    parts.push(f.holds.length ? `${plural(f.holds.length, 'change holds', 'changes hold')} across the range of ${c.wide} choices (${list(f.holds)}).` : `No change is both free of a flag and robust to the range of ${c.wide} choices.`);
+    const rest = [];
+    if (f.does_not_hold.length) rest.push(`${f.does_not_hold.length} ${f.does_not_hold.length === 1 ? 'does' : 'do'} not keep the 2025 status across the range`);
+    if (f.flagged.length) rest.push(`${f.flagged.length} ${f.flagged.length === 1 ? 'is a land-definition case' : 'are land-definition cases'} (${list(f.flagged)})`);
+    if (rest.length) parts.push(`${cap(rest.join('; '))}.`);
+    if (t === 'short' && f.clean_and_robust_13.length) parts.push(`On the ${c.first} choices used in the first test, ${f.clean_and_robust_13.length} were clean: ${list(f.clean_and_robust_13)}.`);
+    return parts.join(' ');
+  });
+}
