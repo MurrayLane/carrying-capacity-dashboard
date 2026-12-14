@@ -278,3 +278,6 @@ Murray asked for a progress report on the website rebuild (QUT asked him to fix 
 
 ## 2026-12-14 B155 in; B156 running
 B155 committed (Since 2011 page from the results; default 2025-fixed; 45 tests). `npm run results` is regenerating results/ in the background to record the default in results/releases.json: when it ends, check `git status results/` and revert every change except releases.json's default (frozen results must stay byte-identical). Running: B156 (hardening: _headers, CSP meta, header test). NEXT: V58 (check of the page, brief ready) after the regeneration ends; QUT reply draft given to Murray in chat (a file naming the QUT officer was refused for the public repository); hosting decision (Cloudflare Pages recommended for the frame-ancestors header); Murray: DNS, Pages or Cloudflare account, contact address, issue list.
+
+## 2026-12-14 B156 in; V58 running
+B156 committed (headers file; CSP meta; 51 tests). Results regeneration ended with only releases.json's default changed (committed). Running: V58 (page and headers check with Playwright). NEXT: on V58, patch if needed; then the site is ready to publish: Murray picks the host (Cloudflare Pages recommended for the headers), sets the DNS, and sends the QUT reply (draft given in chat).

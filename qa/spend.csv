@@ -273,4 +273,4 @@ date,job,model,effort,tokens_in,tokens_out,notional_cost_usd,outcome
 2026-11-19,B154 S1 caption,sonnet,default,,86963 total,,done
 2026-11-19,B152 registers after final reads,sonnet,default,,401492 total,,done; A 68 entries 20 CHECK; B 128 and 19
 2026-12-14,B155 Since 2011 page; default release,sonnet,default,,173192 total,,done; 45 tests pass
-2026-12-14,B156 site hardening,sonnet,default,,,,done; _headers; CSP; 51 tests
+2026-12-14,B156 site hardening,sonnet,default,,88546 total,,done; _headers; CSP; 51 tests
