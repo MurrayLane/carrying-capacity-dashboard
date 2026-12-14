@@ -2,6 +2,8 @@
 <html lang="en-AU">
 <head>
   <meta charset="utf-8">
+  <!-- Policy fallback for hosts that cannot set headers. frame-ancestors is ignored in a meta tag, so it is set only in public/_headers. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Since 2011 | Carrying Capacity Dashboard</title>
   <meta name="description" content="Estimate how many people a region of Australia can support from its own land, for food, textiles, timber and liquid fuel, under the lifestyle choices you make.">

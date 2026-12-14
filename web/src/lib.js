@@ -5,6 +5,7 @@ export function h(tag, attrs = {}, ...kids) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'html') el.innerHTML = v;                         // trusted content only: help text shipped with the site
+    else if (k === 'style') el.style.cssText = v;                    // set through the style object, not the attribute, so the policy needs no 'unsafe-inline' for styles
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'dataset') Object.assign(el.dataset, v);
     else el.setAttribute(k, v === true ? '' : v);
