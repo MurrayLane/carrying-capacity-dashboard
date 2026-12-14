@@ -281,3 +281,6 @@ B155 committed (Since 2011 page from the results; default 2025-fixed; 45 tests).
 
 ## 2026-12-14 B156 in; V58 running
 B156 committed (headers file; CSP meta; 51 tests). Results regeneration ended with only releases.json's default changed (committed). Running: V58 (page and headers check with Playwright). NEXT: on V58, patch if needed; then the site is ready to publish: Murray picks the host (Cloudflare Pages recommended for the headers), sets the DNS, and sends the QUT reply (draft given in chat).
+
+## 2026-12-14 Cloudflare Pages chosen (decisions 153 to 156)
+A fresh clone builds with Cloudflare's settings (root web; npm ci && npm run build; output dist; Node 22 from web/.node-version): dist/_headers present, 29 data folders, 18 MB. Murray creates the Pages project and sets the DNS; nothing else is needed from the repository. Running: V58. NEXT: patch on V58 if needed; the About contact when Murray supplies it; the QUT reply is his to send.
