@@ -1,0 +1,153 @@
+// Charts for the mock-up, drawn at their real pixel width (so 12 px text stays 12 px): thin bars with 2 px gaps and rounded ends,
+// a recessive grid, one axis, a legend for two or more series, values in the ink colours, a tooltip on hover and focus, and a table twin.
+import { h, fmt0, fmt1 } from '../lib.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+export const s = (tag, attrs = {}, ...kids) => {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'fill' && String(v).startsWith('var(')) el.style.fill = v;      // custom properties need the style property
+    else if (k === 'class') el.setAttribute('class', v);
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+};
+
+// ---- tooltip --------------------------------------------------------------------------------------------------------
+let tip;
+function showTip(x, y, lines) {
+  if (!tip) { tip = h('div', { class: 'tt', role: 'tooltip', hidden: true }); document.body.append(tip); }
+  tip.replaceChildren(...lines.map((l, i) => h('div', {}, i === 0 ? h('b', {}, l) : l))); tip.hidden = false;
+  const w = tip.offsetWidth, ht = tip.offsetHeight;
+  tip.style.left = `${Math.min(Math.max(8, x + 12), innerWidth - w - 8)}px`; tip.style.top = `${Math.min(Math.max(8, y - ht - 12), innerHeight - ht - 8)}px`;
+}
+const hideTip = () => { if (tip) tip.hidden = true; };
+function bindTip(el, lines) {
+  el.addEventListener('pointermove', e => showTip(e.clientX, e.clientY, lines()));
+  el.addEventListener('pointerleave', hideTip);
+  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); showTip(r.left + 40, r.top, lines()); });
+  el.addEventListener('blur', hideTip);
+}
+
+// a bar with rounded ends: rx on a rect rounds both, which is what a free-standing bar wants
+const bar = (x, y, w, hgt, fill, extra = {}) => s('rect', { x: x.toFixed(1), y: y.toFixed(1), width: Math.max(0, w).toFixed(1), height: hgt, rx: Math.min(4, hgt / 2, Math.max(0, w) / 2).toFixed(1), fill, ...extra });
+
+/** Redraws draw(width) whenever the box changes width. */
+export function responsive(draw) {
+  const box = h('div', { class: 'chart' }); let lastW = 0;
+  const go = () => { const w = Math.floor(box.clientWidth); if (w > 0 && w !== lastW) { lastW = w; box.replaceChildren(draw(w)); } };
+  new ResizeObserver(go).observe(box);
+  return { el: box, redraw() { lastW = 0; go(); } };
+}
+
+export function table(headers, rows, caption) {
+  return h('table', { class: 'data' }, h('caption', { class: 'sr' }, caption),
+    h('thead', {}, h('tr', {}, headers.map((x, i) => h('th', { scope: 'col', class: i ? 'num' : '' }, x)))),
+    h('tbody', {}, rows.map(r => h('tr', {}, r.map((c, i) => (i ? h('td', { class: 'num' }, c) : h('th', { scope: 'row' }, c)))))));
+}
+/** A figure card: title, a Table toggle, a note, then the chart or its table. */
+export function figure({ title, note, chartEl, tableFn, cls = '' }) {
+  const body = h('div', {}, chartEl);
+  const tbtn = h('button', { type: 'button', class: 'linkbtn', 'aria-pressed': 'false' }, 'Table');
+  tbtn.addEventListener('click', () => { const on = tbtn.getAttribute('aria-pressed') !== 'true'; tbtn.setAttribute('aria-pressed', String(on)); tbtn.textContent = on ? 'Chart' : 'Table'; body.replaceChildren(on ? tableFn() : chartEl); });
+  return h('figure', { class: `card fig ${cls}` }, h('figcaption', { class: 'fig-h' }, h('span', { class: 'fig-title' }, title), tbtn), note ? h('p', { class: 'fig-note' }, note) : null, body);
+}
+
+// ---- stacked bar: parts of all land -----------------------------------------------------------------------------------
+export function stackedBar(segments, width) {
+  const rows = segments.filter(x => x.value > 0); const sum = rows.reduce((a, x) => a + x.value, 0) || 1;
+  const H = 56, gap = 2; const svg = s('svg', { width, height: H, viewBox: `0 0 ${width} ${H}`, role: 'img', 'aria-label': `Land by use: ${rows.map(r => `${r.label} ${fmt0(r.value / sum * 100)}%`).join(', ')}` });
+  let x = 0;
+  rows.forEach((r, i) => {
+    const w = r.value / sum * width - (i < rows.length - 1 ? gap : 0); const pct = r.value / sum * 100;
+    const g = s('g', { class: 'row', tabindex: 0, 'aria-label': `${r.label}: ${fmt1(pct)}% of all land, ${fmt0(r.value)} square kilometres` },
+      s('rect', { x: x.toFixed(1), y: 0, width: Math.max(0, w).toFixed(1), height: H, rx: 4, fill: r.color }),
+      w >= 40 ? s('text', { x: (x + w / 2).toFixed(1), y: H / 2 + 5, 'text-anchor': 'middle', class: 'inbar', fill: r.ink }, `${fmt0(pct)}%`) : null);
+    bindTip(g, () => [`${fmt1(pct)}% of all land`, `${r.label}: ${fmt0(r.value)} km²`]);
+    svg.append(g); x += w + gap;
+  });
+  return svg;
+}
+export const legend = items => h('ul', { class: 'legend' }, items.map(i => h('li', {}, h('i', { style: `background:${i.color}` }), h('span', {}, i.label), i.value ? h('b', {}, i.value) : null)));
+
+// ---- ranked bars: one series, share of a whole -----------------------------------------------------------------------
+export function rankedBars(rows, width, { color = 'var(--s1)', ink = 'var(--s1-ink)', unit = '%', labelW = 150 }) {
+  const rowH = 26, barH = 18, top = 4, axisH = 22; const n = rows.length; const H = top + n * rowH + axisH;
+  const max = Math.max(...rows.map(r => r.value), 1); const plotW = width - labelW - 14;
+  const step = [5, 10, 20, 25, 50].find(st => plotW / (Math.ceil(max / st)) >= 48) || 50; const m = Math.ceil(max / step) * step; const xOf = v => labelW + v / m * plotW;
+  const svg = s('svg', { width, height: H, viewBox: `0 0 ${width} ${H}`, role: 'img', 'aria-label': rows.map(r => `${r.label} ${fmt0(r.value)}${unit}`).join(', ') });
+  for (let v = 0; v <= m + 1e-9; v += step) {
+    svg.append(s('line', { x1: xOf(v), x2: xOf(v), y1: top, y2: top + n * rowH, class: v === 0 ? 'axis' : 'grid' }),
+      s('text', { x: xOf(v), y: H - 6, 'text-anchor': v === 0 ? 'start' : v >= m ? 'end' : 'middle' }, `${v}${unit}`));
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH, w = Math.max(r.value > 0 ? 2 : 0, xOf(r.value) - labelW);
+    const label = `${fmt0(r.value)}${unit}`;
+    const g = s('g', { class: 'row', tabindex: 0, 'aria-label': `${r.label}: ${r.aria ?? label}` },
+      s('rect', { x: 0, y, width, height: rowH, class: 'hit' }),
+      s('text', { x: labelW - 8, y: y + rowH / 2 + 4, 'text-anchor': 'end', class: 'ink' }, r.label),
+      bar(labelW, y + (rowH - barH) / 2, w, barH, r.color || color),
+      w >= 42 ? s('text', { x: labelW + w - 6, y: y + rowH / 2 + 4, 'text-anchor': 'end', class: 'inbar', fill: r.ink || ink }, label) : null);
+    bindTip(g, () => r.tip || [label, r.label]);
+    svg.append(g);
+  });
+  return svg;
+}
+
+// ---- paired bars: existing land and land used, by type (two series, so a legend) ----------------------------------------
+export function pairedBars(rows, width, { a, b }) {
+  const rowH = 40, barH = 13, top = 2, labelW = width < 520 ? 112 : 130; const H = top + rows.length * rowH;
+  const narrow = width < 520; const m = Math.max(...rows.flatMap(r => [r.a, r.b]), 1); const plotW = width - labelW - (narrow ? 100 : 200); const xOf = v => labelW + v / m * plotW;
+  const svg = s('svg', { width, height: H, viewBox: `0 0 ${width} ${H}`, role: 'img', 'aria-label': 'Land by type, existing and used at carrying capacity' });
+  svg.append(s('line', { x1: labelW, x2: labelW, y1: top, y2: H, class: 'axis' }));
+  rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    const g = s('g', { class: 'row', tabindex: 0, 'aria-label': `${r.label}: ${a.name} ${fmt0(r.a)} km², ${b.name} ${fmt0(r.b)} km²` },
+      s('rect', { x: 0, y, width, height: rowH, class: 'hit' }),
+      s('text', { x: labelW - 8, y: y + rowH / 2 + 4, 'text-anchor': 'end', class: 'ink' }, r.label),
+      bar(labelW, y + 6, Math.max(r.a > 0 ? 2 : 0, xOf(r.a) - labelW), barH, a.color),
+      bar(labelW, y + 6 + barH + 2, Math.max(r.b > 0 ? 2 : 0, xOf(r.b) - labelW), barH, b.color),
+      s('text', { x: xOf(Math.max(r.a, r.b)) + 6, y: y + rowH / 2 + 4 }, narrow ? `${fmt0(r.b)} used` : `${fmt0(r.b)} of ${fmt0(r.a)} km² used`));
+    bindTip(g, () => [`${fmt0(r.b)} km² used`, `${r.label}: ${fmt0(r.a)} km² existing`]);
+    svg.append(g);
+  });
+  return svg;
+}
+
+const TICKS = [1, 10, 100, 1000, 10000];
+// ---- all regions: population as a % of capacity, a log scale either side of 100% -----------------------------------------
+// Wide: names in a column to the left. Narrow (a phone): each name sits above its bar, so long names never need truncating.
+export function regionsChart(rows, width, { onPick }) {
+  const narrow = width < 560; const labelW = narrow ? 0 : 230; const valW = narrow ? 34 : 44;
+  const rowH = narrow ? 30 : 17, barH = narrow ? 11 : 13, head = 26, axisH = 22; const n = rows.length; const H = head + n * rowH + axisH;
+  const lo = Math.log10(1), hi = Math.log10(40000); const plotX = labelW + (narrow ? 0 : 6) + valW, plotW = width - plotX - valW;
+  const xOf = p => plotX + (Math.log10(Math.min(Math.max(p, 1), 40000)) - lo) / (hi - lo) * plotW; const x100 = xOf(100);
+  const svg = s('svg', { width, height: H, viewBox: `0 0 ${width} ${H}`, role: 'img', 'aria-label': 'All 53 regions ranked by current population as a percentage of carrying capacity' });
+  // side headings carry the status in words and an arrow, not colour
+  svg.append(s('text', { x: x100 - 8, y: 14, 'text-anchor': 'end', class: 'b' }, narrow ? '\u25C0 Under capacity' : '\u25C0 Under capacity: room to spare'),
+    s('text', { x: x100 + 8, y: 14, class: 'b' }, narrow ? 'Over \u25B6' : 'Over capacity: more people than the land feeds \u25B6'));
+  for (const t of narrow ? [1, 100, 10000] : TICKS.filter(t => t >= 1)) svg.append(s('line', { x1: xOf(t), x2: xOf(t), y1: head - 4, y2: head + n * rowH, class: t === 100 ? 'ref' : 'grid' }),
+    s('text', { x: xOf(t), y: H - 6, 'text-anchor': 'middle', class: t === 100 ? 'b' : '' }, `${fmt0(t)}%`));
+  rows.forEach((r, i) => {
+    const y = head + i * rowH; const p = r.pct; const xv = Number.isFinite(p) ? xOf(p) : plotX + plotW;
+    const x = Math.min(xv, x100), w = Math.max(2, Math.abs(xv - x100));
+    const over = !(p <= 100); const by = narrow ? y + 15 : y + (rowH - barH) / 2;
+    const fill = r.on ? 'var(--accent)' : 'var(--rank)';
+    const valText = Number.isFinite(p) ? `${p >= 10 ? fmt0(p) : fmt1(p)}%` : 'no capacity';
+    const showVal = r.on || r.label;
+    const g = s('g', { class: onPick ? 'row pick' : 'row', tabindex: 0, role: onPick ? 'button' : null,
+      'aria-label': `${r.name}: ${Number.isFinite(p) ? `${valText} of capacity, ${over ? 'over' : 'under'} capacity` : 'no carrying capacity, over capacity'}${r.on ? ', chosen' : ''}` },
+      s('rect', { x: 0, y, width, height: rowH, class: 'hit' }),
+      narrow ? s('text', { x: 0, y: y + 11, class: r.on ? 'b halo' : 'ink halo' }, r.name)
+        : s('text', { x: labelW, y: y + rowH / 2 + 4, 'text-anchor': 'end', class: r.on ? 'b' : 'ink' }, r.name),
+      bar(x, by, w, barH, fill),
+      showVal ? (Number.isFinite(p) ? s('text', { x: over ? x + w + 4 : x - 4, y: by + barH / 2 + 4, 'text-anchor': over ? 'start' : 'end', class: r.on ? 'b' : '' }, valText)
+        : s('text', { x: x + w - 6, y: by + barH / 2 + 4, 'text-anchor': 'end', class: 'ink' }, valText)) : null);
+    bindTip(g, () => [Number.isFinite(p) ? `${valText} of capacity, ${over ? 'over' : 'under'} capacity` : 'No carrying capacity: over capacity', r.name, `Population ${fmt0(r.pop)}, capacity ${fmt0(r.cap)}`]);
+    if (onPick) { g.addEventListener('click', () => onPick(r.id)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r.id); } }); }
+    svg.append(g);
+  });
+  return svg;
+}
