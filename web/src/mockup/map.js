@@ -1,4 +1,5 @@
-// Locator map: the 53 regions in plain SVG, the chosen place filled in the accent. Not the picker: a click on a region selects it,
+// Locator map: the 53 regions in plain SVG. A chosen region is filled in the accent; a chosen state has its regions tinted and an orange outline;
+// Australia has the orange outline only, so the map still locates something. Not the picker: a click on a region selects it,
 // but the dropdown does everything the map does. Projection: x = longitude times cos(-25 degrees), y = latitude (flipped), an equal-area-ish view.
 const NS = 'http://www.w3.org/2000/svg';
 const K = Math.cos(-25 * Math.PI / 180);
@@ -25,12 +26,39 @@ export function makeLocator(geo, { onPick, nameOf }) {
   svg.append(gz, gs, gon);
   const scale = 220 / W;                                         // px per map unit at the desktop size
 
-  /** zoneIds: the regions to fill (one region, a state's regions, or all); outline: rings to draw around them */
-  function show(zoneIds, label, outlineRings) {
+  // the national outline: the state rings with every shared border cancelled (states share their simplified arcs exactly)
+  function outlineOf(ringSets) {
+    const key = (r, i) => `${r[i]},${r[i + 1]}`; const count = new Map(); const pt = new Map();
+    for (const rings of ringSets) for (const r of rings) {
+      const n = r.length / 2;
+      for (let i = 0; i < n; i++) {
+        const a = key(r, 2 * i), b = key(r, 2 * ((i + 1) % n)); if (a === b) continue;
+        pt.set(a, [r[2 * i], r[2 * i + 1]]);
+        const back = `${b}>${a}`;
+        if ((count.get(back) || 0) > 0) count.set(back, count.get(back) - 1); else count.set(`${a}>${b}`, (count.get(`${a}>${b}`) || 0) + 1);
+      }
+    }
+    const next = new Map();
+    for (const [e, c] of count) { if (c <= 0) continue; const [a, b] = e.split('>'); if (!next.has(a)) next.set(a, []); for (let k = 0; k < c; k++) next.get(a).push(b); }
+    const out = [];
+    for (const start of [...next.keys()]) {
+      while (next.get(start)?.length) {
+        const ring = []; let cur = start;
+        do { ring.push(...pt.get(cur)); cur = next.get(cur).pop(); } while (cur !== start && next.get(cur)?.length);
+        if (ring.length >= 6) out.push(ring);
+      }
+    }
+    return out;
+  }
+  const nation = outlineOf(Object.values(states).map(st => st.rings));
+
+  /** zoneIds: the regions of the choice; mode: 'fill' (a region), 'tint' (a state's regions) or 'outline' (Australia); outline: rings drawn around the choice */
+  function show(zoneIds, label, outlineRings, mode = 'fill') {
     const on = new Set(zoneIds.map(String));
-    for (const [id, p] of Object.entries(paths)) p.classList.toggle('on', on.has(id));
+    for (const [id, p] of Object.entries(paths)) { p.classList.toggle('on', mode === 'fill' && on.has(id)); p.classList.toggle('tint', mode === 'tint' && on.has(id)); }
     gon.replaceChildren();
-    if (outlineRings) gon.append(s('path', { d: path(outlineRings), class: 'on-line' }));
+    const ring = mode === 'outline' ? nation : outlineRings;
+    if (ring) gon.append(s('path', { d: path(ring), class: mode === 'fill' ? 'on-line' : 'area-line' }));
     // a region too small to see gets a ring marker at its centre
     if (zoneIds.length === 1) {
       const z = zones[String(zoneIds[0])]; const w = (z.bbox[2] - z.bbox[0]) * K * scale, hgt = (z.bbox[3] - z.bbox[1]) * scale;

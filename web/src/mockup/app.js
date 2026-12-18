@@ -14,13 +14,16 @@ import { makeLocator } from './map.js';
 import * as ch from './charts.js';
 
 // ---- fixed content ------------------------------------------------------------------------------------------------------
-const VERSIONS = { '2011|published': '2011', '2011|corrected': '2011-fixed-3', '2025|corrected': '2025-fixed', '2025|published': '2025-mirror' };
-const SHORT_LABEL = { '2011': '2011 data, method as published', '2011-fixed-3': '2011 data, corrected method', '2025-fixed': '2025 data, corrected method', '2025-mirror': '2025 data, method as published' };
+// Decision 158: the site offers the corrected releases only, chosen by their data year. A link naming any other release opens the corrected
+// release of the same data year (the release files and the live pages are unchanged).
+const DATA_RELEASE = { '2011': '2011-fixed-3', '2025': '2025-fixed' };
+const corrected = id => DATA_RELEASE[String(id).startsWith('2011') ? '2011' : '2025'];
+const DATA_LABEL = { '2011-fixed-3': '2011 data', '2025-fixed': '2025 data' };
 const STATE_NAMES = { 2: 'New South Wales and ACT', 15: 'Victoria', 26: 'Queensland', 40: 'South Australia', 49: 'Western Australia', 56: 'Tasmania', 60: 'Northern Territory' };
 const REGION_NAMES = { 'Border Rvs Maranoa-Balonne': 'Border Rivers Maranoa-Balonne' };
 const MAIN = [
   ['food', 'Food amount', '% of need'], ['meategg', 'Meat and eggs', '% of the diet'], ['redmeat', 'Red meat', '% of all meat'],
-  ['activity', 'Activity level', 'population average'], ['losses', 'Avoidable waste', '% of food produced'], ['resilience', 'Time frame (climate)', 'years planned for'],
+  ['activity', 'Activity level', 'population average'], ['losses', 'Avoidable waste', '% of food produced'], ['resilience', 'Time frame (climate)', 'years'],
 ];
 const MORE = [
   ['organic', 'Organic farming', '% of farm land'], ['irrigation', 'Irrigation', '% of irrigated land in use'], ['fibre', 'Textiles', 'kg a person a year'], ['fibreNat', 'Natural fibre', '% of textiles'],
@@ -69,7 +72,7 @@ export async function mountMockup(root) {
     rankIds = ids.filter(i => regions[i].kind === 'region' || (regions[i].kind === 'state' && !regions[i].children.length));
     head = new MockClient(base, id); ranker = new MockClient(base, id); rank = null;
   }
-  let initial; try { initial = releaseFromHash(location.hash, manifest); } catch { initial = manifest.default; }
+  let initial; try { initial = corrected(releaseFromHash(location.hash, manifest)); } catch { initial = DATA_RELEASE['2025']; }
   await loadRelease(initial);
   st = decodeState(location.hash, ids, releaseId);
 
@@ -178,17 +181,8 @@ export async function mountMockup(root) {
     const btns = opts.map(([v, text]) => h('button', { type: 'button', 'aria-pressed': 'false', dataset: { v }, onclick: () => onPick(v) }, text));
     return { el: h('span', { class: 'switch', role: 'group', 'aria-label': label }, h('span', {}, label), h('span', { class: 'seg' }, btns)), set: v => btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))) };
   };
-  const pairOf = id => { const k = Object.entries(VERSIONS).find(([, r]) => r === id); return k ? k[0].split('|') : [id.startsWith('2011') ? '2011' : '2025', null]; };
-  const dataSw = seg('Data', [['2011', '2011'], ['2025', '2025']], v => { const [, m] = pairOf(releaseId); switchRelease(VERSIONS[`${v}|${m || 'corrected'}`]); });
-  const methodSw = seg('Method', [['published', 'As published'], ['corrected', 'Corrected']], v => { const [d] = pairOf(releaseId); switchRelease(VERSIONS[`${d}|${v}`]); });
-  const allSel = h('select', { 'aria-label': 'All versions' }, manifest.releases.map(r => h('option', { value: r.id }, r.label)));
-  allSel.addEventListener('change', () => { allPop.hidden = true; allBtn.setAttribute('aria-expanded', 'false'); switchRelease(allSel.value); });
-  const allPop = h('div', { class: 'allv-pop', hidden: true, id: 'allv-pop' }, h('div', { class: 'note' }, 'Every version of the data and method, for specialists:'), allSel,
-    h('div', { class: 'note' }, h('a', { href: 'changes.html#versions' }, 'What the versions are')));
-  const allBtn = h('button', { type: 'button', class: 'linkbtn', 'aria-expanded': 'false', 'aria-controls': 'allv-pop' }, 'All versions');
-  allBtn.addEventListener('click', () => { const open = allPop.hidden; allPop.hidden = !open; allBtn.setAttribute('aria-expanded', String(open)); if (open) allSel.focus(); });
-  document.addEventListener('click', e => { if (!allPop.hidden && !e.target.closest('.allv')) { allPop.hidden = true; allBtn.setAttribute('aria-expanded', 'false'); } });
-  const versionNote = h('span', { class: 'version-label' });
+  const dataOf = id => Object.keys(DATA_RELEASE).find(k => DATA_RELEASE[k] === id) || null;
+  const dataSw = seg('Data', [['2011', '2011'], ['2025', '2025']], v => switchRelease(DATA_RELEASE[v]));
 
   const moreBtn = h('button', { type: 'button', class: 'more-btn', 'aria-expanded': 'false', 'aria-controls': 'more-settings' }, h('span', {}, 'More settings'), chevron());
   const moreCount = h('span', { class: 'note' });
@@ -211,7 +205,7 @@ export async function mountMockup(root) {
     h('div', { class: 'land' }, LAND.map(l => landBox(l.key, l.label, l.field)), landBox('total', 'Total land', null, true), landBox('population', 'Current population', 'inputPopulation')));
   moreBtn.addEventListener('click', () => { const open = morePanel.hidden; morePanel.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); });
   const settingsCard = h('section', { class: 'card settings', 'aria-labelledby': 'settings-h' },
-    h('div', { class: 'settings-head' }, h('h2', { id: 'settings-h' }, 'How people live'), dataSw.el, methodSw.el, h('span', { class: 'allv' }, allBtn, allPop), versionNote,
+    h('div', { class: 'settings-head' }, h('h2', { id: 'settings-h' }, 'How people live'), dataSw.el,
       h('span', { class: 'marks-key', 'aria-hidden': 'true' }, h('span', {}, h('i', { class: 'mk def' }), 'Default for this place'), h('span', {}, h('i', { class: 'mk y11' }), '2011 level'))),
     h('div', { class: 'sliders' }, MAIN.map(([k, c, d]) => makeParam(k, c, d))),
     h('div', { class: 'more-row' }, moreBtn, moreCount), morePanel);
@@ -255,8 +249,8 @@ export async function mountMockup(root) {
       det('Land by type', 'existing and used at capacity', ex.types),
       det('Diet detail', 'per person per day', ex.diet),
       det('Compare with 2011', 'the same place on the 2011 data', h('div', { class: 'body' },
-        h('p', {}, 'The Since 2011 page sets the 2011 results beside the 2025 results for every region, on the corrected method.'),
-        h('div', { class: 'actions' }, h('a', { class: 'btn', href: 'changes.html' }, 'Open Since 2011'), h('button', { type: 'button', class: 'btn', onclick: () => { const [, m] = pairOf(releaseId); switchRelease(VERSIONS[`2011|${m || 'corrected'}`]); scrollTo({ top: 0, behavior: 'smooth' }); } }, 'Show this place on the 2011 data')))),
+        h('p', {}, 'The Since 2011 page sets the 2011 results beside the 2025 results for every region.'),
+        h('div', { class: 'actions' }, h('a', { class: 'btn', href: 'changes.html' }, 'Open Since 2011'), h('button', { type: 'button', class: 'btn', onclick: () => { switchRelease(DATA_RELEASE['2011']); scrollTo({ top: 0, behavior: 'smooth' }); } }, 'Show this place on the 2011 data')))),
       det('Share or download', 'a link to these settings, or the numbers as CSV', h('div', { class: 'body' },
         h('p', { class: 'note' }, 'The link holds the place, the version and every setting you changed, and opens the same view in the live dashboard too.'),
         h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => copyLink() }, 'Copy link'), h('button', { type: 'button', class: 'btn', onclick: () => downloadCsv() }, 'Download CSV'),
@@ -272,7 +266,8 @@ export async function mountMockup(root) {
     picker.set(st.zone);
     // map: a region alone, a state's regions, or all of them, with an outline around the choice
     const fill = reg.kind === 'nation' ? rankIds : reg.kind === 'state' && reg.children.length ? reg.children : [st.zone];
-    locator.show(fill, nameOf(st.zone), reg.kind === 'nation' ? null : reg.kind === 'state' ? locator.stateRings(st.zone) : locator.zoneRings(st.zone));
+    const mode = reg.kind === 'nation' ? 'outline' : reg.kind === 'state' && reg.children.length ? 'tint' : 'fill';
+    locator.show(fill, nameOf(st.zone), reg.kind === 'state' && reg.children.length ? locator.stateRings(st.zone) : locator.zoneRings(st.zone), mode);
     const sel = inputsFor(reg, st, true); const area = LAND_KEYS.reduce((a, k) => a + sel[k], 0);
     const what = reg.kind === 'nation' ? 'The whole country as one unit, made of 53 regions.' : reg.kind === 'state' ? (reg.children.length ? `The whole state as one unit, made of ${reg.children.length} regions.` : 'A territory, counted as one region.') : `A natural resource management region of ${nameOf(reg.parent)}.`;
     placeNote.replaceChildren(what, ' ', h('b', {}, `${fmt0(area)} km²`), ' of land, ', h('b', {}, `${people(sel.population)} people`), '.');
@@ -291,9 +286,8 @@ export async function mountMockup(root) {
     const act = activeScenario();
     for (const sc of SCENARIOS) scenBtns[sc.id].setAttribute('aria-pressed', String(sc.id === act));
     customTag.hidden = act !== 'custom';
-    const [d, m] = pairOf(releaseId); dataSw.set(m ? d : null); methodSw.set(m); allSel.value = releaseId;
-    versionNote.textContent = m ? '' : `Specialist version: ${release.label}`; versionNote.title = release.label;
-    ans.version.textContent = `Version: ${SHORT_LABEL[releaseId] || release.label}`; ans.version.title = release.label;
+    dataSw.set(dataOf(releaseId));
+    ans.version.textContent = DATA_LABEL[releaseId] || '';
     document.getElementById('open-live')?.setAttribute('href', `index.html#${encodeState({ ...st, release: releaseId })}`);
   }
   const writeUrl = push => { const url = `#${encodeState({ ...st, release: releaseId })}`; if (url === location.hash) return; if (push) history.pushState(null, '', url); else history.replaceState(null, '', url); };
@@ -314,11 +308,11 @@ export async function mountMockup(root) {
     picker.set(st.zone); commit(true, 'all');
   }
   const resync = async () => {
-    let rid; try { rid = releaseFromHash(location.hash, manifest); } catch { rid = releaseId; }
+    let rid; try { rid = corrected(releaseFromHash(location.hash, manifest)); } catch { rid = releaseId; }
     if (rid !== releaseId) await loadRelease(rid);
-    st = decodeState(location.hash, ids, releaseId); syncInputs(); evaluateHead(); evaluateRank();
+    st = decodeState(location.hash, ids, releaseId); writeUrl(false); syncInputs(); evaluateHead(); evaluateRank();
   };
-  addEventListener('popstate', resync);
+  addEventListener('popstate', resync); addEventListener('hashchange', resync);
 
   // ---- evaluation -----------------------------------------------------------------------------------------------------------------------
   async function evaluateHead() {

@@ -10,7 +10,7 @@
   --band: #1d1f22; --band-ink: #f3f2ee; --band-ink-2: #b9b7b0; --band-line: rgba(255, 255, 255, 0.14);
   --accent: #f28a1e; --on-accent: #161614; --accent-wash: rgba(242, 138, 30, 0.16); --accent-line: #b85d00;
   --s1: #2370cd; --s1-ink: #ffffff; --s2: #00b894; --s2-ink: #161614; --s3: #6a4ce2; --s3-ink: #ffffff; --s4: #f2a600; --s4-ink: #161614;
-  --s-other: #a3a19a; --s-other-ink: #161614; --rank: #a9a69e; --map-land: #dcdad3; --map-line: #ffffff; --map-state: #8d8a82;
+  --s-other: #a3a19a; --s-other-ink: #161614; --rank: #a9a69e; --map-tint: #f8cf9f; --map-land: #dcdad3; --map-line: #ffffff; --map-state: #8d8a82;
   --good: #0a7d1e; --bad: #c42f30;
   --radius: 10px; --gutter: 16px;
   --display: 'Oswald', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif;
@@ -24,7 +24,7 @@
     --band: #050505; --band-line: rgba(255, 255, 255, 0.12);
     --accent-wash: rgba(242, 138, 30, 0.20); --accent-line: #ffb366;
     --s1: #338ced; --s1-ink: #161614; --s2: #00a888; --s2-ink: #161614; --s3: #9887ef; --s3-ink: #161614; --s4: #d28e05; --s4-ink: #161614;
-    --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
+    --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
     --good: #53c556; --bad: #eb6263;
   }
 }
@@ -35,7 +35,7 @@
   --band: #050505; --band-line: rgba(255, 255, 255, 0.12);
   --accent-wash: rgba(242, 138, 30, 0.20); --accent-line: #ffb366;
   --s1: #338ced; --s1-ink: #161614; --s2: #00a888; --s2-ink: #161614; --s3: #9887ef; --s3-ink: #161614; --s4: #d28e05; --s4-ink: #161614;
-  --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
+  --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
   --good: #53c556; --bad: #eb6263;
 }
 
@@ -116,6 +116,8 @@ button, input, select { font: inherit; color: inherit; }
 .locator .z { fill: var(--map-land); stroke: var(--map-line); stroke-width: 0.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; }
 .locator .z:hover { fill: var(--axis); }
 .locator .z.on { fill: var(--accent); }
+.locator .z.tint { fill: var(--map-tint); }
+.locator .area-line { fill: none; stroke: var(--accent-line); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .locator .st { fill: none; stroke: var(--map-state); stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .locator .on-line { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .locator .pin { fill: var(--accent); stroke: var(--ink); stroke-width: 1.4; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -160,9 +162,6 @@ button, input, select { font: inherit; color: inherit; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 650; }
 .seg button:hover:not([aria-pressed="true"]) { background: var(--accent-wash); }
 .version-label { font-size: 0.8rem; color: var(--muted); }
-.allv { position: relative; }
-.allv-pop { position: absolute; z-index: 35; right: 0; top: calc(100% + 6px); width: min(460px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 10px 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18); }
-.allv-pop select { width: 100%; padding: 6px 8px; border: 1px solid var(--axis); border-radius: 6px; background: var(--field); margin: 4px 0 6px; }
 .marks-key { margin-left: auto; display: flex; gap: 12px; font-size: 0.78rem; color: var(--ink-2); align-items: center; }
 .mk { display: inline-block; width: 3px; height: 11px; vertical-align: -1px; margin-right: 4px; border-radius: 1px; }
 .mk.def { background: var(--ink); } .mk.y11 { width: 7px; border: 1.5px solid var(--ink-2); background: transparent; border-radius: 2px; }
@@ -171,7 +170,7 @@ button, input, select { font: inherit; color: inherit; }
 .param { padding: 6px 0 4px; min-width: 0; }
 .param-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .param-cap { font-weight: 650; font-size: 0.92rem; white-space: nowrap; }
-.param-desc { color: var(--ink-2); font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.param-desc { color: var(--ink-2); font-size: 0.78rem; line-height: 1.2; min-width: 0; }
 .param-num { margin-left: auto; display: flex; align-items: center; gap: 3px; flex: none; }
 .param-num input { width: 5.2rem; text-align: right; font-variant-numeric: tabular-nums; padding: 2px 6px; border: 1px solid var(--axis); border-radius: 6px; background: var(--field); font-size: 0.9rem; }
 .param-num .u { color: var(--ink-2); font-size: 0.8rem; min-width: 1.4rem; }
@@ -198,7 +197,8 @@ button, input, select { font: inherit; color: inherit; }
 .more { margin-top: 8px; padding: 6px 12px 10px; background: var(--raised); border-radius: 8px; border: 1px solid var(--grid); }
 .more h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); margin: 8px 0 2px; }
 .land { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px 14px; }
-.land label { display: block; font-size: 0.78rem; color: var(--ink-2); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.land > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.land label { display: block; font-size: 0.78rem; color: var(--ink-2); margin-bottom: 2px; line-height: 1.2; }
 .land input { width: 100%; text-align: right; font-variant-numeric: tabular-nums; padding: 4px 7px; border: 1px solid var(--axis); border-radius: 6px; background: var(--field); font-size: 0.88rem; }
 .land input[readonly] { border-style: dashed; background: transparent; }
 .land input.changed { border-color: var(--accent-line); box-shadow: inset 0 0 0 1px var(--accent-line); }

@@ -149,3 +149,41 @@ Nothing that should not be there remains above the fold.
 * `assert.equal(page.today, 49389414)` compares the page's 2025 corrected headline, 41,503,537, against the 2025 as-published (`2025-mirror`) figure, 49,389,414.
 * It fails as intended: "EXAMPLE wrong-value check: 2025 corrected headline compared against the 2025-mirror (as published) figure | actual 41503537 expected 49389414".
 * The scratch script is `/tmp/claude-0/-home-user/31136410-cd0a-5a0c-99b8-c10608414678/scratchpad/cross.mjs`.
+
+## Appendix: fixes asked after review, and decision 158
+
+Only files under `web/src/mockup/` changed: `app.js`, `map.js` and `mockup.css`. `npm test` passes (48 of 48) and `npm run build` passes. The release data files and the live pages are untouched.
+
+1. **Slider labels.**
+   * The Time frame (climate) description is now "years".
+   * Descriptions and the land-box labels wrap instead of being cut with an ellipsis. In the More settings panel the description moves into the line under the slider, for example "% of irrigated land in use; default 3.9%".
+   * Checked in Playwright at 1280 and 390, with More settings open, over every caption, description, unit, foot line and land label. Nothing is truncated.
+   * At 390, two descriptions wrap to a second line: "population average" and "% of food produced".
+   * The search box can still show the end of a long region name cut off ("Burnett Mary (Bundaberg, He"). That is a text field, not a label.
+2. **Locator map for Australia and states.** All 53 regions stay grey.
+   * A region is filled orange with a dark outline, as before.
+   * A state's regions are tinted light orange (#f8cf9f light, #7a5531 dark) inside an orange outline (#b85d00 light, #ffb366 dark). Queensland gives 13 tinted regions and 1 outline.
+   * Australia has the orange outline only, with no tint. The page builds the national outline from the state rings by cancelling the borders they share.
+3. **Decision 158: corrected versions only.**
+   * The Method switch and the "All versions" list are removed.
+   * The Data switch maps 2011 to `2011-fixed-3` and 2025 to `2025-fixed`.
+   * The line under the tiles reads "2025 data" or "2011 data", with no method wording. The "Compare with 2011" text no longer mentions the method.
+   * A link naming any other release opens the corrected release of the same data year, and the address is rewritten. Tested: `#r=2011` opens 2011-fixed-3 and `#r=2025-mirror` opens 2025-fixed.
+   * The page now also listens for `hashchange`, as the live page does.
+
+Rerun of the Playwright check:
+
+* No console errors, page errors, failed requests or content-security-policy violations.
+* No sideways scroll at 390.
+* Headlines for Australia: **2025 data, 41,503,537** and **2011 data, 33,307,814**. Each has the matching switch pressed, no Method switch and no "All versions".
+* Scenarios and search are unchanged: Drought year 30,810,607; Burnett Mary 522,279; Namoi 1,317,029; Kangaroo Island 30,184.
+* The 53-region recompute took 603 to 936 ms in this run.
+
+Screenshots replaced, in `/tmp/claude-0/-home-user/31136410-cd0a-5a0c-99b8-c10608414678/scratchpad/mockup/`: `desktop-1280-fold.png` and `phone-390-fold.png`. The other screenshots in that folder were refreshed by the same run.
+
+Place-card crops of the three map states, one folder up:
+
+* `place-1280-nation.png`, `place-1280-state.png`, `place-1280-region.png`
+* `place-390-nation.png`, `place-390-state.png`, `place-390-region.png`
+
+These crops were taken before the decision 158 change, but the map is the same.
