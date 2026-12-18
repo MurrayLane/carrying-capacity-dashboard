@@ -277,3 +277,4 @@ date,job,model,effort,tokens_in,tokens_out,notional_cost_usd,outcome
 2026-12-14,V58 check Since 2011 page,opus,default,,149886 total,,pass on every number; flagged-count sentence; layout faults
 2026-12-14,B155 follow-up (V58 fixes),sonnet,default,,41008 total,,done; 48 tests
 2026-12-18,B157 interface mock-up,opus,default,,362388 total,,done; 53-region recompute 600 to 700 ms
+2026-12-18,B157 follow-ups (labels; map; decision 158),opus,default,,34000 total,,done
