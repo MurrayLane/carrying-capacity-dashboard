@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sortRegions, statusText, verdictText, flagText, flipSentences, ratioText, changeText, millions, signedMillions, verdictNote } from '../src/since2011.js';
+import { sortRegions, statusText, verdictText, flagText, flipSentences, ratioText, changeText, millions, signedMillions, verdictNote, categoryOf, CATEGORIES } from '../src/since2011.js';
 import { verdictOf, parseCsv, buildSince2011, FILES } from '../scripts/since-2011-lib.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../..');
@@ -120,11 +120,27 @@ test('the sentences about flips carry the counts of the data file', () => {
   assert.equal(verdictNote(data.national.choices).length, 4);
 });
 
-test('the site opens on the corrected 2025 data, the baseline test names the 2011 release, and the 2011 method is one click away', () => {
+test('the site opens on the corrected 2025 data, the baseline test names the 2011 release, and only the corrected 2011 data are offered (decisions 158, 161)', () => {
   assert.equal(JSON.parse(read('releases/index.json')).default, '2025-fixed');
   assert.equal(JSON.parse(fs.readFileSync(path.join(here, '../public/data/releases.json'), 'utf8')).default, '2025-fixed');
   assert.match(read('web/test/baseline.test.js'), /public\/data\/2011\/model\.json/);
-  assert.match(read('web/src/pages.js'), /index\.html#r=2011['\"]/); assert.match(read('web/src/dashboard.js'), /index\.html#r=2011['\"]/); assert.match(read('web/src/pages.js'), /the 2011 model as it ran on the old site/i);
+  const pages = read('web/src/pages.js'), dash = read('web/src/dashboard.js');
+  assert.match(pages, /'index\.html#r=2011-fixed-3'/); assert.match(pages, /Explore the 2011 data in the dashboard/);
+  for (const src of [pages, dash]) { assert.doesNotMatch(src, /#r=2011['"&]/); assert.doesNotMatch(src, /2011 final model|as it ran on the old site|fillVersions|Open this version/i); }
+});
+
+test('the status map categories are the status changes of results/since_2011.csv: eight short-term changes, three long-term', () => {
+  const csv = plain('results/since_2011.csv').filter(r => r.region === '1');
+  assert.equal(csv.length, 106);
+  for (const r of csv) {
+    const p = data.zones.find(z => z.zone === +r.zone).presets[r.preset];
+    const want = r.status_change || (r.status_2011 === r.status_2025 ? `${r.status_2011} both` : 'mismatch');
+    assert.equal(categoryOf(p), want, `${r.name} ${r.preset}`);
+    assert.ok(CATEGORIES.some(c => c[0] === want));
+  }
+  const changes = t => csv.filter(r => r.preset === t && r.status_change).map(r => r.name).sort();
+  assert.equal(changes('short').length, 8); assert.equal(changes('long').length, 3);
+  assert.equal(data.zones.filter(z => z.region && categoryOf(z.presets.short).includes(' to ')).length, 8);
 });
 
 test('page wording: no em dash, no typed numbers on the Since 2011 page, the contact placeholder, the corrections record, the papers line', () => {
@@ -132,10 +148,10 @@ test('page wording: no em dash, no typed numbers on the Since 2011 page, the con
   const files = [...walk(path.join(here, '../src')), ...fs.readdirSync(path.join(here, '..')).filter(f => f.endsWith('.html')).map(f => path.join(here, '..', f)), jsonPath, path.join(root, 'results/since_2011.csv')];
   for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').includes(String.fromCharCode(0x2014)), `${f} has an em dash`);
   const pages = read('web/src/pages.js'), mine = read('web/src/since2011.js');
-  const since = pages.slice(pages.indexOf('export function mountChanges'), pages.indexOf('// Every version of the data and method is kept.')) + mine;
+  const since = pages.slice(pages.indexOf('export function mountChanges'), pages.indexOf('export function mountAbout')) + mine;
   const strings = (since.match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? []).filter(s => !/px|;\s|^'index|^'\.\.|data\/|^'[a-z0-9-]+'$/.test(s));
   for (const s of strings) assert.ok(!/\d/.test(s.replace(/2011|2025|\$\{[^}]*\}|\\u2019/g, '').replace(/(above|below) 1 /g, '')), `a number is typed into the page text: ${s}`);
-  assert.ok(!/refresh/i.test(pages.slice(pages.indexOf('export function mountChanges'), pages.indexOf('// Every version of the data and method is kept.'))));
+  assert.ok(!/refresh/i.test(pages.slice(pages.indexOf('export function mountChanges'), pages.indexOf('export function mountAbout'))));
   assert.match(pages, /Contact: \[address to be supplied by the author\]/); assert.ok(!/contact address will be added/.test(pages));
   assert.match(pages, /the corrections record/); assert.match(pages, /ERRATA\.md/); assert.match(pages, /Two journal papers on these results are in preparation\./);
 });

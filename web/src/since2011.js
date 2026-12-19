@@ -56,3 +56,12 @@ export function flipSentences(national) {
     return parts.join(' ');
   });
 }
+
+/** The four categories of the status map, in legend order: the status in both years, or the direction of the change. */
+export const CATEGORIES = [
+  ['over both', 'Over capacity in both years'],
+  ['under both', 'Under capacity in both years'],
+  ['over to under', 'Over in 2011, under in 2025'],
+  ['under to over', 'Under in 2011, over in 2025'],
+];
+export const categoryOf = p => p.flip || `${p.status.then} both`;

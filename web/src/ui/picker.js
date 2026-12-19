@@ -1,5 +1,6 @@
 // Place picker: a combobox with type-to-search over Australia, the states and the 53 regions (WAI-ARIA combobox pattern, list autocomplete).
-// Each region shows its main towns, and searching a town finds its region.
+// Each region shows its main towns, and searching a town finds its region. The field holds the place's name; its towns show in the list
+// and, on the dashboard, in full under the field (a long name with its towns would not fit in the field).
 import { h } from '../lib.js';
 
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -55,8 +56,8 @@ export function makePicker({ items, onPick, inputId = 'place' }) {
   }
   const open = () => { list.hidden = false; input.setAttribute('aria-expanded', 'true'); };
   const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
-  function choose(it) { close(); current = it.id; input.value = text(it); onPick(it.id); }
-  function restore() { const it = items.find(x => x.id === current); input.value = it ? text(it) : ''; }
+  function choose(it) { close(); current = it.id; restore(); onPick(it.id); }
+  function restore() { const it = items.find(x => x.id === current); input.value = it ? it.label : ''; input.title = it ? text(it) : ''; }
 
   input.addEventListener('focus', () => { input.select(); });
   input.addEventListener('click', () => { if (list.hidden) { render(''); open(); input.select(); } });
@@ -81,5 +82,5 @@ export function makePicker({ items, onPick, inputId = 'place' }) {
     h('label', { for: inputId }, 'Place'),
     h('div', { class: 'combo-field' }, input, btn, list),
     h('p', { id: `${inputId}-hint`, class: 'combo-hint' }, 'Type to search: a region, a state or a town.'));
-  return { el, input, set(id) { current = id; restore(); } };
+  return { el, input, set(id) { current = id; restore(); }, fullName: id => { const it = items.find(x => x.id === id); return it ? text(it) : ''; } };
 }

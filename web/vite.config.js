@@ -6,6 +6,6 @@ export default defineConfig({
   worker: { format: 'es' },
   build: {
     outDir: 'dist',
-    rollupOptions: { input: { main: 'index.html', methods: 'methods.html', changes: 'changes.html', about: 'about.html', mockup: 'mockup.html' } },
+    rollupOptions: { input: { main: 'index.html', methods: 'methods.html', changes: 'changes.html', about: 'about.html' } },
   },
 });

@@ -49,3 +49,18 @@ export function inputsFor(region, st, selected) {
   if (selected) { Object.assign(inputs, st.land); if (st.population != null) inputs.population = st.population; }
   return inputs;
 }
+
+// Decision 158: the site offers the corrected releases only, one per data year; decision 161: it opens on the 2025 data.
+// A link naming any other release (2011, 2011-corrected, 2011-thesis, 2025-mirror, an improved release, or one this site does not have)
+// opens the corrected release of the same data year. The release files themselves are unchanged.
+export const DATA_RELEASE = { 2011: '2011-fixed-3', 2025: '2025-fixed' };
+export const DATA_LABEL = { '2011-fixed-3': '2011 data', '2025-fixed': '2025 data' };
+export const correctedRelease = id => DATA_RELEASE[String(id).startsWith('2011') ? 2011 : 2025];
+
+/** The release a link opens on the dashboard, and whether the address must be rewritten to name it. */
+export function pageRelease(hash, manifest) {
+  const q = new URLSearchParams((hash || '').replace(/^#/, '')); const asked = q.get('r');
+  let id; try { id = releaseFromHash(hash, manifest); } catch { id = asked; }
+  const release = correctedRelease(id);
+  return { release, rewrite: [...q.keys()].length > 0 && asked !== release };
+}
