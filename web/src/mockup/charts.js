@@ -16,19 +16,44 @@ export const s = (tag, attrs = {}, ...kids) => {
 };
 
 // ---- tooltip --------------------------------------------------------------------------------------------------------
-let tip;
-function showTip(x, y, lines) {
+// One shared tooltip. It is fixed to the screen, so anything that moves the page (scroll, resize, rotate), any outside tap, Escape,
+// a blur, or (on touch) three seconds, hides it. Mouse: hover shows, leave hides. Touch: a tap shows it above the finger, a second tap
+// on the same mark or a tap elsewhere hides it. Keyboard focus shows it, blur hides it.
+let tip, owner = null, timer = 0, touchAt = -1e9;
+const isTouch = e => e.pointerType === 'touch' || e.pointerType === 'pen';
+const MARGIN = 8;
+function showTip(x, y, lines, el, touch = false) {
   if (!tip) { tip = h('div', { class: 'tt', role: 'tooltip', hidden: true }); document.body.append(tip); }
-  tip.replaceChildren(...lines.map((l, i) => h('div', {}, i === 0 ? h('b', {}, l) : l))); tip.hidden = false;
+  tip.replaceChildren(...lines.map((l, i) => h('div', {}, i === 0 ? h('b', {}, l) : l))); tip.hidden = false; owner = el;
   const w = tip.offsetWidth, ht = tip.offsetHeight;
-  tip.style.left = `${Math.min(Math.max(8, x + 12), innerWidth - w - 8)}px`; tip.style.top = `${Math.min(Math.max(8, y - ht - 12), innerHeight - ht - 8)}px`;
+  let left = touch ? x - w / 2 : x + 12, top = y - ht - (touch ? 20 : 12);
+  if (touch && top < MARGIN) top = y + 28;                      // no room above the finger: go below it instead
+  const clamp = (v, size, view) => Math.max(MARGIN, Math.min(v, view - size - MARGIN));
+  tip.style.left = `${clamp(left, w, innerWidth)}px`; tip.style.top = `${clamp(top, ht, innerHeight)}px`;
+  clearTimeout(timer); if (touch) timer = setTimeout(hideTip, 3000);
 }
-const hideTip = () => { if (tip) tip.hidden = true; };
+function hideTip() { clearTimeout(timer); owner = null; if (tip) tip.hidden = true; }
+const tipOpen = () => !!tip && !tip.hidden;
+addEventListener('scroll', hideTip, { capture: true, passive: true });
+addEventListener('resize', hideTip);
+addEventListener('orientationchange', hideTip);
+addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+addEventListener('pointerdown', e => {
+  if (isTouch(e)) touchAt = performance.now();
+  if (tipOpen() && !(owner && owner.contains(e.target))) hideTip();
+}, true);
 function bindTip(el, lines) {
-  el.addEventListener('pointermove', e => showTip(e.clientX, e.clientY, lines()));
-  el.addEventListener('pointerleave', hideTip);
-  el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); showTip(r.left + 40, r.top, lines()); });
-  el.addEventListener('blur', hideTip);
+  el.addEventListener('pointermove', e => { if (!isTouch(e)) showTip(e.clientX, e.clientY, lines(), el); });
+  el.addEventListener('pointerleave', e => { if (!isTouch(e)) hideTip(); });
+  el.addEventListener('pointerup', e => {
+    if (!isTouch(e)) return;
+    if (tipOpen() && owner === el) hideTip(); else showTip(e.clientX, e.clientY, lines(), el, true);
+  });
+  el.addEventListener('focus', () => {
+    if (performance.now() - touchAt < 700) return;               // a tap focuses the mark too; the tap handler owns touch
+    const r = el.getBoundingClientRect(); showTip(r.left + 40, r.top, lines(), el);
+  });
+  el.addEventListener('blur', () => { if (owner === el) hideTip(); });
 }
 
 // a bar with rounded ends: rx on a rect rounds both, which is what a free-standing bar wants

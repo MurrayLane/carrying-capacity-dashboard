@@ -150,6 +150,7 @@ button, input, select { font: inherit; color: inherit; }
 .custom-tag { font-size: 0.85rem; font-weight: 650; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--accent-line); box-shadow: inset 0 0 0 1px var(--accent-line); }
 [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 7px); transform: translateX(-50%); z-index: 40; width: max-content; max-width: 300px; white-space: normal; background: var(--ink); color: var(--page); font-size: 0.8rem; font-weight: 400; line-height: 1.3; padding: 5px 9px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity 0.12s; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transition-delay: 0.25s; }
+@media (hover: none) { [data-tip]::after { display: none; } }   /* touch: no sticky hover tips; the chip labels already say what they do */
 
 /* ---- row 3: settings ---- */
 .settings { margin-top: 12px; padding: 10px 16px 12px; }
