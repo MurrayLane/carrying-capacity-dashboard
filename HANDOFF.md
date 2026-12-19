@@ -296,3 +296,6 @@ Murray found the rebuilt interface weaker than the 2011 site. Agreed design (dec
 
 ## 2026-12-18 mock-up ready for review
 B157 and its follow-ups committed and pushed (mockup.html; decision 158 applied: only corrected versions, Data switch 2011/2025). Awaiting Murray: approve the design or list changes; then the full build replaces index.html with this design (plus Since 2011 page trimmed of published versions per decision 158, and the full map with a south-east inset there), a blind check, and a three-person task test. Hosting: GitHub Pages (decision 153 to amend when Murray confirms).
+
+## 2026-12-19 full build of the dashboard running
+Murray approved the design (decision 163) with decisions 160 to 162 (no 2011 marks; no data switch on the main screen, 2011 reachable from Since 2011; Halve food waste kept). Hosting is GitHub Pages (decision 159); the site is live. B158 fixed the sticky tooltip on phones. Running: B159 (mock-up becomes index.html; Since 2011 gets the status map with a south-east inset; Methods and About restyled; mockup.html retired). NEXT: blind check V59 of the built site; commit; push (deploys); then Murray's DNS for carryingcapacity.com.au, the contact address, and the three-person task test.
