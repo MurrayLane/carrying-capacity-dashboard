@@ -113,7 +113,7 @@ export async function mountDashboard(root) {
     SCENARIOS.map(sc => (scenBtns[sc.id] = h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': 'false', 'data-tip': sc.tip, 'aria-description': sc.tip, onclick: () => applyScenario(sc) }, sc.label))),
     h('button', { type: 'button', class: 'chipbtn reset', 'data-tip': 'Clear every change, typed land and population included, and go back to Today and the current diet. The place you chose stays.', 'aria-description': 'Clear every change and go back to Today and the current diet. The place you chose stays.', onclick: () => { st = withReset(st); commit(true, 'all'); } }, 'Reset'),
     customTag);
-  // the diet row (decisions 165, 175): only the diet-managed settings; a scenario presses its own diet unless another was chosen (scenarios.js)
+  // the diet row (decisions 165, 176): only the meat and eggs setting; the scenario row never changes it (scenarios.js)
   const dietBtns = {};
   const dietRow = h('div', { class: 'scen-row', role: 'group', 'aria-label': 'Diet' },
     DIETS.map(d => (dietBtns[d.id] = h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': 'false', 'data-tip': d.tip, 'aria-description': d.tip, dataset: { diet: d.id }, onclick: () => { st = withDiet(st, d, region().presets); commit(true, 'all'); } }, d.label))));
@@ -358,7 +358,7 @@ export async function mountDashboard(root) {
     ans.pctK.textContent = none ? 'Carrying capacity is' : 'Current population is'; ans.ofK.hidden = none;
     ans.pctV.textContent = none ? 'None' : `${pct >= 10 ? fmt0(pct) : fmt1(pct)}%`;
     ans.status.hidden = false; ans.status.replaceChildren(svgIcon(over ? 'over' : 'under'), over ? 'Over capacity' : 'Under capacity');
-    const clause = sentenceClause(activeScenario(), activeDiet(st, region().presets), st.preset);
+    const clause = sentenceClause(activeScenario(), activeDiet(st, region().presets));
     if (none) ans.sentence.replaceChildren(`${name} could not support anyone from its own land`, clause ? `, ${clause}.` : '.');
     else { const fig = sentenceFigures(cap, pop, m); ans.sentence.replaceChildren(`${name} could support `, h('b', { id: 'answer-capacity', title: `${fmt0(cap)} people` }, `${fig.cap} people`), `, ${m.v === 'All' || m.v === 'Just under' ? `${m.v.toLowerCase()} ${m.rest}` : `${m.v} ${m.rest}`} of ${fig.pop}`, clause ? `, ${clause}.` : ', under these settings.'); }
   }
