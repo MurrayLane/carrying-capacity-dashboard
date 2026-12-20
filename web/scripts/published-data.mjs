@@ -54,6 +54,10 @@ export function checkData(dir) {
 export const VISITOR_WORDING = /\berrata\b|ERRATA\.md|\bcorrect(?:ed|ion|ions|ly|s)?\b|\berrors?\b|(?<!2025-|to)\bfixed\b|(?<![\d.])2011(?!\d)|\bmirror(?:s|ed)?\b|\bpublished version\b|\boriginal model\b|\b2025 data\b|\breleases?\b|\bversions?\b/i;
 /** Code literals in the built scripts that match the pattern but are never shown: event and message type names. */
 export const CODE_LITERALS = new Set(['error', 'messageerror']);
+/** The town and postcode search data (src/data/places.json, B166): its wording is the note and the town names. The postcodes are numbers a
+ *  visitor types (2011 is a Sydney postcode, not a year), so they are not read as wording. */
+export const PLACES_FILE = /^assets\/places-[\w-]+\.json$/;
+const placesWording = text => { const d = JSON.parse(text); return [d.note, ...d.towns.map(t => t.filter(x => typeof x === 'string').join(', '))]; };
 /** The files a visitor is served, other than the model data (each release's model.json and regions.json) and the fonts and styles. */
 export function visitorFiles(distDir) {
   const out = [];
@@ -68,7 +72,7 @@ export function checkWording(distDir, { libraries = [/^assets\/worker-[\w-]+\.js
   const hits = [], library = [];
   for (const f of visitorFiles(distDir)) {
     const rel = path.relative(distDir, f).split(path.sep).join('/'); const text = fs.readFileSync(f, 'utf8');
-    const pieces = f.endsWith('.js') ? jsLiterals(text).filter(s => !CODE_LITERALS.has(s.slice(1, -1))) : [text];
+    const pieces = f.endsWith('.js') ? jsLiterals(text).filter(s => !CODE_LITERALS.has(s.slice(1, -1))) : PLACES_FILE.test(rel) ? placesWording(text) : [text];
     for (const p of pieces) if (VISITOR_WORDING.test(p)) { const m = p.match(VISITOR_WORDING); const i = p.indexOf(m[0]); (libraries.some(r => r.test(rel)) ? library : hits).push([rel, p.slice(Math.max(0, i - 50), i + 50)]); }
   }
   return { hits, library };

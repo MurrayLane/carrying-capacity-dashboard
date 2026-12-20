@@ -8,6 +8,7 @@ import { decodeState, encodeState, inputsFor, SITE_RELEASE } from './state.js';
 import help from './data/help.json';
 import zonesUrl from './data/zones.json?url';
 import townsData from './data/towns.json';
+import placesUrl from './data/places.json?url';
 import { ModelClient } from './model/client.js';
 import { makePicker } from './ui/picker.js';
 import { makeLocator } from './ui/locator.js';
@@ -17,6 +18,8 @@ import { SCENARIOS, DIETS, withScenario, withDiet, withReset, activeDiet, active
 // ---- fixed content ------------------------------------------------------------------------------------------------------
 // Which release a link opens (always 2025-fixed, decision 167) is decided in state.js, so the tests can check it.
 const STATE_NAMES = { 2: 'New South Wales and ACT', 15: 'Victoria', 26: 'Queensland', 40: 'South Australia', 49: 'Western Australia', 56: 'Tasmania', 60: 'Northern Territory' };
+// typed in the place search, each finds its state first (B166)
+const STATE_ABBR = { 2: ['NSW', 'ACT'], 15: ['Vic'], 26: ['Qld'], 40: ['SA'], 49: ['WA'], 56: ['Tas'], 60: ['NT'] };
 const REGION_NAMES = { 'Border Rvs Maranoa-Balonne': 'Border Rivers Maranoa-Balonne' };
 // the settings on the main screen and under More settings; their names and units come from params.js, the one source for the dashboard, Methods and the CSV
 const MAIN = ['food', 'meategg', 'redmeat', 'activity', 'losses', 'resilience'];
@@ -65,7 +68,7 @@ export async function mountDashboard(root) {
   const stateOf = id => (regions[id].kind === 'region' ? regions[id].parent : id);
   const placeItems = () => {
     const out = [{ id: 1, label: 'Australia', kind: 'nation', towns: [], group: '' }];
-    for (const s of regions[1].children) out.push({ id: s, label: nameOf(s), kind: 'state', towns: regions[s].children.length ? [] : townsOf(s), group: '' });
+    for (const s of regions[1].children) out.push({ id: s, label: nameOf(s), kind: 'state', towns: regions[s].children.length ? [] : townsOf(s), group: '', abbr: STATE_ABBR[s] || [] });
     for (const s of regions[1].children) for (const c of regions[s].children) out.push({ id: c, label: nameOf(c), kind: 'region', towns: townsOf(c), group: nameOf(s) });
     return out;
   };
@@ -80,7 +83,10 @@ export async function mountDashboard(root) {
   const helpBtn = (title, html) => (html ? h('button', { class: 'help', type: 'button', 'aria-label': `About ${title}`, onclick: () => openHelp(title, html) }, '?') : null);
 
   // ---- row 1: place ---------------------------------------------------------------------------------------------------------
-  const picker = makePicker({ items: placeItems(), onPick: id => pickZone(id) });
+  const picker = makePicker({ items: placeItems(), onPick: id => pickZone(id), onNeedPlaces: () => loadPlaces() });
+  // towns and postcodes for the search (B166): fetched after the first figures are shown, or as soon as the field is used, never before the answer
+  let placesReq = null;
+  const loadPlaces = () => { if (!placesReq) placesReq = getJson(placesUrl).then(d => picker.setPlaces(d)).catch(() => { placesReq = null; }); };
   const locator = makeLocator(geo, { onPick: id => pickZone(id), nameOf: id => nameOf(id) });
   const placeNote = h('p', { class: 'place-note', 'aria-live': 'polite' });
   const placeCard = h('section', { class: 'card place', 'aria-labelledby': 'place-h' },
@@ -307,6 +313,7 @@ export async function mountDashboard(root) {
     answerCard.classList.remove('busy');
     last = { reg, sel, r: res[0], zone: st.zone };
     renderAnswer(); renderWhy(); renderExplore(); if (cmpDetails.open) renderCompare();
+    loadPlaces();
   }
   const rankKey = () => JSON.stringify([st.preset, st.overrides, rankIds.includes(st.zone) && (Object.keys(st.land).length || st.population != null) ? [st.zone, st.land, st.population] : null]);
   function markRankStale() { regCard.classList.add('updating'); regUpd.hidden = false; }

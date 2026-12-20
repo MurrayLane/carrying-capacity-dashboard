@@ -11,8 +11,10 @@ Method:
     and pipeline/land/zone_to_nrm2011.json).
   * Population: ABS Census 2021 Mesh Block Counts (Person, place of enumeration), summed to SA1 and to postcode.
   * Town: an ABS Urban Centre and Locality 2021 (SA1 allocation file). Its population is the sum over its SA1s; it goes to the region holding most of that
-    population (each SA1 is in one SA2, each SA2 in one region). Towns of 5,000 or more are kept. " (NSW)" style suffixes are dropped unless two towns
-    would then share a name.
+    population (each SA1 is in one SA2, each SA2 in one region). Towns of 5,000 or more are kept. Each town carries its state (ABS STATE_NAME_2021,
+    written NSW, Vic, Qld, SA, WA, Tas, NT, ACT), so " (NSW)" style suffixes are dropped. Display names (brief B166): an ABS town split by a state
+    border, "A - B (A Part)", is shown by the part's own name, "A" (so "Gold Coast - Tweed Heads (Tweed Heads Part)" is "Tweed Heads"). Twin-town
+    names such as "Kalgoorlie - Boulder" stay whole: ABS counts each as one town, and both halves are found by typing either.
   * Postcode: an ABS Postal Area 2021 (Mesh Block allocation file); the region holding most of the postal area's population, by Mesh Block (each Mesh
     Block is in one SA2). Postal areas with no population are left out.
 Prints counts, towns that cross regions, and the spot checks.
@@ -80,18 +82,22 @@ for r in rows(os.path.join(RAW, 'ucl/UCL_SOSR_SOS_2021_AUST.xlsx')):
     s1 = r['SA1_CODE_2021']; ucl_pop[c] += sa1_pop.get(s1, 0)
     for z, p in sa1_zone_pop.get(s1, {}).items(): ucl_zone[c][z] += p
     for a, p in sa1_sa2_pop.get(s1, {}).items(): ucl_sa2[c][a] += p
-ST = {'New South Wales': 'NSW', 'Victoria': 'Vic.', 'Queensland': 'Qld', 'South Australia': 'SA', 'Western Australia': 'WA', 'Tasmania': 'Tas.',
+ST = {'New South Wales': 'NSW', 'Victoria': 'Vic', 'Queensland': 'Qld', 'South Australia': 'SA', 'Western Australia': 'WA', 'Tasmania': 'Tas',
       'Northern Territory': 'NT', 'Australian Capital Territory': 'ACT', 'Other Territories': 'OT'}
-def clean(n): return re.sub(r'\s*\((NSW|Vic\.|Qld|SA|WA|Tas\.|NT|ACT|OT)\)$', '', n)
+def clean(n):
+    n = re.sub(r'\s*\((NSW|Vic\.|Qld|SA|WA|Tas\.|NT|ACT|OT)\)$', '', n)
+    m = re.fullmatch(r'(.+?) - (.+?) \((.+?) Part\)', n)          # a town split by a state border: the part's own name
+    return m.group(3) if m else n
 kept = [c for c in ucl_name if ucl_pop[c] >= MIN_POP and ucl_zone[c]]
-base = collections.Counter(clean(ucl_name[c]) for c in kept)
+renamed = sorted((ucl_name[c], clean(ucl_name[c])) for c in kept if clean(ucl_name[c]) != ucl_name[c])
+dup = collections.Counter((clean(ucl_name[c]), ST[ucl_state[c]]) for c in kept)
+if max(dup.values()) > 1: fail(f'two towns share a name and state: {[k for k, v in dup.items() if v > 1]}')
 towns, cross, town_sa2 = [], [], {}
 for c in kept:
-    z, share = best(ucl_zone[c]); nm = clean(ucl_name[c])
-    if base[nm] > 1: nm += f' ({ST[ucl_state[c]]})'
-    towns.append([nm, z, ucl_pop[c]]); town_sa2[nm] = [sa2_name[a] for a, _ in ucl_sa2[c].most_common(3)]
+    z, share = best(ucl_zone[c]); nm = clean(ucl_name[c]); stt = ST[ucl_state[c]]
+    towns.append([nm, z, ucl_pop[c], stt]); town_sa2[f'{nm}, {stt}'] = [sa2_name[a] for a, _ in ucl_sa2[c].most_common(3)]
     if share < 0.999: cross.append((nm, ucl_pop[c], {zones[str(k)]['name']: round(v / sum(ucl_zone[c].values()), 3) for k, v in ucl_zone[c].most_common()}))
-towns.sort(key=lambda t: (t[0].lower(), t[1]))
+towns.sort(key=lambda t: (t[0].lower(), t[3], t[1]))
 
 # ---- postcodes -------------------------------------------------------------------------------------------------------------------------------------
 poa_zone = collections.defaultdict(collections.Counter); poa_sa2 = collections.defaultdict(collections.Counter); poa_all = set()
@@ -106,17 +112,20 @@ poa_cross = [(c, {zones[str(k)]['name']: round(v / sum(zs.values()), 2) for k, v
 out = {'note': 'Towns: ABS Urban Centres and Localities 2021 of 5,000 people or more, with Census 2021 population (sum of Mesh Block counts over the SA1s allocated to the town); '
        'each goes to the region holding most of that population. Postcodes: ABS Postal Areas 2021, each to the region holding most of the postal area\'s Census 2021 population. '
        'A Mesh Block or SA1 sits in one SA2, and an SA2 in the region holding most of its area (the same assignment as the map). Source: ABS ASGS Edition 3 allocation files and '
-       'Census 2021 Mesh Block Counts, CC BY 4.0. Town names are ABS names, so a combined town reads as e.g. "Newcastle - Maitland".',
+       'Census 2021 Mesh Block Counts, CC BY 4.0. Each town is [name, region, population, state]. Names are ABS names without the state tag; a town split by a state border '
+       'is named by its part ("Tweed Heads" for "Gold Coast - Tweed Heads (Tweed Heads Part)"); twin-town names such as "Kalgoorlie - Boulder" stay whole.',
        'towns': towns, 'postcodes': postcodes}
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
 print(f'towns kept {len(towns)} of {len(ucl_name)} localities; postcodes {len(postcodes)} of {len(poa_all)} postal areas; file {os.path.getsize(OUT)} bytes')
+print('display names changed from ABS names:')
+for a, b in renamed: print(f'  {a} -> {b}')
 print('towns split across regions (<99.9% in one):')
 for n, p, d in sorted(cross, key=lambda x: -x[1]): print(f'  {n} ({p}): {d}')
 print('postcodes under 80% in one region:', len(poa_cross))
 reg = lambda z: f'{z} {zones[str(z)]["name"]}'
-for q in ['Alice Springs', 'Newcastle', 'Gold Coast', 'Sunshine Coast', 'Broome', 'Bathurst', 'Lismore', 'Port Macquarie', 'Karratha']:
-    print('TOWN', q, [(t[0], t[2], reg(t[1]), town_sa2[t[0]]) for t in towns if q.lower() in t[0].lower()])
+for q in ['Alice Springs', 'Newcastle', 'Gold Coast', 'Tweed Heads', 'Canberra', 'Maryborough', 'Sunshine Coast', 'Broome', 'Bathurst', 'Lismore', 'Port Macquarie', 'Karratha']:
+    print('TOWN', q, [(t[0], t[3], t[2], reg(t[1]), town_sa2[f'{t[0]}, {t[3]}']) for t in towns if q.lower() in t[0].lower()])
 for pc in ['0870', '2300', '4217', '6725', '2795', '3000', '6000', '5000', '7000', '2600', '4870', '2480', '3550', '6430']:
     print('POA', pc, reg(postcodes[pc]) if pc in postcodes else None, [sa2_name[a] for a, _ in poa_sa2[pc].most_common(3)] if pc in poa_zone else '')
 print('postal areas left out (no population):', sorted(poa_all - set(postcodes)))
