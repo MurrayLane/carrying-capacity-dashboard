@@ -1,10 +1,10 @@
-// The dashboard (the B157 design, approved by decision 163): the corrected releases only, opening on the 2025 data.
+// The dashboard (the B157 design, approved by decision 163): the 2025 data only (decision 167).
 //   Row 1: place (search with towns, locator map) and the answer (two tiles and a sentence).
 //   Row 2: scenarios and the diet row. Row 3: the six settings that move the answer most, and "More settings".
 //   Below: Why (land by use, land for food), All regions (ranked, recomputed), Explore further (scale, land by type, diet, compare regions, share).
 import { h, fmt0, fmt1, debounce } from './lib.js';
 import { PARAMS, LAND, LAND_KEYS } from './params.js';
-import { decodeState, encodeState, inputsFor, pageRelease, DATA_RELEASE, DATA_LABEL } from './state.js';
+import { decodeState, encodeState, inputsFor, pageRelease, DATA_LABEL } from './state.js';
 import help from './data/help.json';
 import zonesUrl from './data/zones.json?url';
 import townsData from './data/towns.json';
@@ -15,7 +15,7 @@ import * as ch from './ui/charts.js';
 import { SCENARIOS, DIETS, withScenario, withDiet, withReset, activeDiet, activeScenario as matchScenario, sentenceClause } from './scenarios.js';
 
 // ---- fixed content ------------------------------------------------------------------------------------------------------
-// Which release a link opens (decisions 158 and 161) is decided in state.js, so the tests can check it.
+// Which release a link opens (always 2025-fixed, decision 167) is decided in state.js, so the tests can check it.
 const STATE_NAMES = { 2: 'New South Wales and ACT', 15: 'Victoria', 26: 'Queensland', 40: 'South Australia', 49: 'Western Australia', 56: 'Tasmania', 60: 'Northern Territory' };
 const REGION_NAMES = { 'Border Rvs Maranoa-Balonne': 'Border Rivers Maranoa-Balonne' };
 const MAIN = [
@@ -53,12 +53,12 @@ export async function mountDashboard(root) {
   const towns = townsData.towns;
 
   // ---- release state ----------------------------------------------------------------------------------------------------
-  let releaseId = null, release = null, layer = '', regions = null, ids = [], rankIds = [], head = null, ranker = null;
+  let releaseId = null, regions = null, ids = [], rankIds = [], head = null, ranker = null;
   let st = null, gen = 0, rankGen = 0, last = null, rank = null, rankMs = null, rankBusyMs = null;
   async function loadRelease(id) {
     const data = await (await fetch(`${base}data/${id}/regions.json`)).json();
     head?.close(); ranker?.close();
-    releaseId = id; release = manifest.releases.find(r => r.id === id); layer = data.layer || ''; regions = data.regions; ids = Object.keys(regions).map(Number);
+    releaseId = id; regions = data.regions; ids = Object.keys(regions).map(Number);
     rankIds = ids.filter(i => regions[i].kind === 'region' || (regions[i].kind === 'state' && !regions[i].children.length));
     head = new ModelClient(base, id); ranker = new ModelClient(base, id); rank = null;
   }
@@ -96,12 +96,9 @@ export async function mountDashboard(root) {
   const ans = {
     title: h('h2', { id: 'answer-h' }), capV: h('div', { class: 'v', id: 'tile-capacity' }), pctV: h('div', { class: 'v', id: 'tile-percent' }), status: h('div', { class: 's', id: 'tile-status' }),
     sentence: h('p', { class: 'sentence', id: 'answer-sentence' }), version: h('span', { class: 'version-label' }),
-    dataNote: h('p', { class: 'data-note', id: 'data-note', hidden: true }), todayLink: h('a', { id: 'today-link', href: 'index.html' }, 'today\u2019s data'),
   };
-  ans.dataNote.append(h('b', {}, '2011 data'), ': the zones, land, people and yields of the thesis, corrected. Back to ', ans.todayLink, '.');
   const answerCard = h('section', { class: 'card answer', 'aria-labelledby': 'answer-h', 'aria-live': 'polite' },
     h('div', { class: 'answer-head' }, ans.title, helpBtn('Population carrying capacity', help.sections.projections)),
-    ans.dataNote,
     h('div', { class: 'tiles' },
       h('div', { class: 'tile' }, h('div', { class: 'k' }, 'Population carrying capacity'), ans.capV),
       h('div', { class: 'tile' }, h('div', { class: 'k' }, 'Current population is'), h('div', { class: 'vrow' }, ans.pctV, h('span', { class: 'k' }, 'of capacity')), ans.status)),
@@ -237,9 +234,6 @@ export async function mountDashboard(root) {
       det('Land by type', 'existing and used at capacity', ex.types, 'explore-types'),
       det('Diet detail', 'per person per day', ex.diet, 'explore-diet'),
       cmpDetails,
-      det('Compare with 2011', 'the same regions on the 2011 data', h('div', { class: 'body' },
-        h('p', {}, 'The Since 2011 page sets the 2011 results beside the 2025 results for every region, with a map of the regions that changed status.'),
-        h('div', { class: 'actions' }, h('a', { class: 'btn', href: 'changes.html' }, 'Open Since 2011'))), 'explore-2011'),
       det('Share or download', 'a link to these settings, or the numbers as CSV', h('div', { class: 'body' },
         h('p', { class: 'note' }, 'The link holds the place, the data and every setting you changed, and opens the same view.'),
         h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: () => copyLink() }, 'Copy link'), h('button', { type: 'button', class: 'btn', onclick: () => downloadCsv() }, 'Download CSV'))), 'explore-share')));
@@ -277,8 +271,6 @@ export async function mountDashboard(root) {
     const diet = activeDiet(st);
     for (const d of DIETS) dietBtns[d.id].setAttribute('aria-pressed', String(d.id === diet));
     ans.version.textContent = DATA_LABEL[releaseId] || '';
-    ans.dataNote.hidden = releaseId === DATA_RELEASE[2025];
-    ans.todayLink.setAttribute('href', `index.html#${encodeState({ ...st, release: DATA_RELEASE[2025] })}`);
   }
   const writeUrl = push => { const url = `#${encodeState({ ...st, release: releaseId })}`; if (url === location.hash) return; if (push) history.pushState(null, '', url); else history.replaceState(null, '', url); };
   const runHead = debounce(() => evaluateHead(), 40);
@@ -289,7 +281,7 @@ export async function mountDashboard(root) {
     if (what === 'drag') { if (rankMs != null && rankMs <= LIVE_LIMIT_MS) runRankLive(); else markRankStale(); }
     else evaluateRank();
   }
-  // a pasted link, Back, or the "today's data" link: the release follows the address (any release maps to the corrected one of its data year)
+  // a pasted link or Back: the place and settings follow the address (any release, or none, opens 2025-fixed)
   const resync = async () => {
     const rid = pageRelease(location.hash, manifest).release;
     if (rid !== releaseId) { answerCard.classList.add('busy'); markRankStale(); await loadRelease(rid); }
@@ -412,8 +404,7 @@ export async function mountDashboard(root) {
   async function copyLink() { try { await navigator.clipboard.writeText(location.href); toast('Link copied'); } catch { prompt('Copy this link', location.href); } }
   function downloadCsv() {
     if (!last) return; const { sel, r } = last; const name = nameOf(last.zone); const q = v => `"${String(v).replaceAll('"', '""')}"`;
-    const lines = [['# Carrying Capacity Dashboard'], [`# Version: ${release.label} (${releaseId}); ${layer}${releaseId.startsWith('2011') ? '; land use, population and yields from ABS sources, 2006 to 2010' : ''}`],
-      [`# Data: ${DATA_LABEL[releaseId] || releaseId}`], [`# Scenario link: ${location.href}`], ['# Percent settings are shown as on the page'], [], ['item', 'value', 'unit']];
+    const lines = [['# Carrying Capacity Dashboard'], [`# Data: ${DATA_LABEL[releaseId]}`], [`# Scenario link: ${location.href}`], ['# Percent settings are shown as on the page'], [], ['item', 'value', 'unit']];
     lines.push(['place', name, ''], ['scenario', (SCENARIOS.find(s => s.id === activeScenario()) || { label: 'Custom' }).label, ''], ['diet', (DIETS.find(d => d.id === activeDiet(st)) || { label: 'Custom' }).label, ''], ['preset', st.preset, '']);
     LAND.forEach(l => lines.push([l.label, Math.round(sel[l.key]), 'km2'])); lines.push(['Current population', Math.round(sel.population), 'people']);
     Object.keys(PARAMS).forEach(k => lines.push([PARAMS[k].caption, shown(k, sel[k]), PARAMS[k].unit.trim() || 'level']));

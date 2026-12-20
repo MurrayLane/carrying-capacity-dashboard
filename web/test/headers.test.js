@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Reads dist/_headers when a build exists, otherwise public/_headers (the file Vite copies to dist).
@@ -23,10 +23,16 @@ test('the policy blocks inline scripts and styles', () => {
 });
 
 test('every page carries the meta policy without frame-ancestors', () => {
-  for (const f of ['index', 'about', 'changes', 'methods']) {
-    const html = readFileSync(new URL(`${f}.html`, root), 'utf8');
+  for (const f of ['index.html', 'about.html', 'methods.html', 'public/changes.html', 'public/mockup.html']) {
+    const html = readFileSync(new URL(f, root), 'utf8');
     const m = html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/);
-    assert.ok(m, `${f}.html has a CSP meta tag`);
+    assert.ok(m, `${f} has a CSP meta tag`);
     assert.doesNotMatch(m[1], /frame-ancestors/);
   }
+});
+
+test('every built page carries the meta policy (when a build exists)', { skip: !existsSync(new URL('dist/index.html', root)) }, () => {
+  const pages = readdirSync(new URL('dist/', root)).filter(f => f.endsWith('.html')).sort();
+  assert.deepEqual(pages, ['about.html', 'changes.html', 'index.html', 'methods.html', 'mockup.html']);
+  for (const f of pages) assert.match(readFileSync(new URL(`dist/${f}`, root), 'utf8'), /http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';/, f);
 });

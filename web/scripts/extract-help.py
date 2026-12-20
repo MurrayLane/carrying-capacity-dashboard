@@ -4,7 +4,8 @@
 The JSP is retired from main; it remains in git history at commit 04a612e (source/webapps/ccd/dashboard.jsp):
     git show 04a612e:source/webapps/ccd/dashboard.jsp > /tmp/dashboard.jsp
     python3 -I web/scripts/extract-help.py /tmp/dashboard.jsp web/src/data/help.json
-The text is carried over verbatim, so it describes the 2011 data and defaults.
+The text was carried over verbatim. help.json has since been edited by hand to describe the 2025 data (brief B161,
+decision 167), so do not run this over it again.
 """
 import json, re, sys
 src = open(sys.argv[1], encoding='utf-8').read()

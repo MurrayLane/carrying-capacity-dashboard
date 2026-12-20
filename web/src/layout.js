@@ -1,9 +1,9 @@
-// Header band, navigation, theme switch and footer shared by every page (the 2011 identity: dark band, condensed name, one orange).
+// Header band, navigation, theme switch and footer shared by every page (the original site's identity: dark band, condensed name, one orange).
 import './site.css';
 import { h, store } from './lib.js';
 
 export const REPO = 'https://github.com/MurrayLane/carrying-capacity-dashboard';
-const PAGES = [['index.html', 'Dashboard'], ['methods.html', 'Methods'], ['changes.html', 'Since 2011'], ['about.html', 'About']];
+const PAGES = [['index.html', 'Dashboard'], ['methods.html', 'Methods'], ['about.html', 'About']];
 
 function applyTheme(t) { if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
 const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };

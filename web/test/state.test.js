@@ -19,57 +19,47 @@ test('unknown zones fall back to Australia', () => {
   assert.equal(decodeState('#z=999', [1, 2]).zone, 1);
 });
 
-import { releaseFromHash, LEGACY_RELEASE } from '../src/state.js';
-const manifest = { default: '2011-corrected', releases: [{ id: '2011-corrected' }, { id: '2011' }, { id: '2011-thesis' }] };
-
-test('a link carries its release; links made before releases existed mean 2011; an empty hash gets the default', () => {
-  assert.equal(releaseFromHash('#r=2011-thesis&z=3', manifest), '2011-thesis');
-  assert.equal(releaseFromHash('#z=36&p=short', manifest), LEGACY_RELEASE);
-  assert.equal(releaseFromHash('', manifest), '2011-corrected');
-  assert.throws(() => releaseFromHash('#r=2031&z=3', manifest), /does not have/);
-});
-
-test('the release is written into every link and survives a round trip', () => {
-  const st = decodeState('#r=2011-thesis&z=15&p=long', [1, 15], '2011-thesis');
-  assert.equal(st.release, '2011-thesis');
-  assert.match(encodeState(st), /^r=2011-thesis&z=15&p=long/);
-  assert.equal(decodeState(`#${encodeState(st)}`, [1, 15], '2011-thesis').zone, 15);
-});
-
-// ---- B159: the dashboard offers the corrected releases only (decision 158) and opens on the 2025 data (decision 161) ----
-import { pageRelease, correctedRelease, inputsFor } from '../src/state.js';
+// ---- B161: the site shows the 2025 data only (decision 167); every old link opens 2025-fixed with its place and settings ----
+import { pageRelease, inputsFor, SITE_RELEASE, DATA_RELEASE, DATA_LABEL } from '../src/state.js';
 import fs from 'node:fs';
-const site = JSON.parse(fs.readFileSync(new URL('../public/data/releases.json', import.meta.url), 'utf8'));
 
-test('an empty address opens the 2025 data; a link to the corrected 2011 release keeps it', () => {
-  assert.deepEqual(pageRelease('', site), { release: '2025-fixed', rewrite: false });
-  assert.deepEqual(pageRelease('#r=2011-fixed-3', site), { release: '2011-fixed-3', rewrite: false });
-  assert.deepEqual(pageRelease('#r=2025-fixed&z=29&p=short', site), { release: '2025-fixed', rewrite: false });
+test('the site has one release, 2025-fixed, labelled 2025 data', () => {
+  assert.equal(SITE_RELEASE, '2025-fixed');
+  assert.deepEqual(Object.values(DATA_RELEASE), ['2025-fixed']);
+  assert.deepEqual(DATA_LABEL, { '2025-fixed': '2025 data' });
 });
 
-test('any other release opens the corrected release of its data year, and the address is rewritten', () => {
-  for (const r of ['2011', '2011-corrected', '2011-thesis', '2011-improved-3', '2011-fixed']) assert.deepEqual(pageRelease(`#r=${r}`, site), { release: '2011-fixed-3', rewrite: true }, r);
-  for (const r of ['2025-mirror', '2025-improved', '2025-store-2', '2025-land']) assert.deepEqual(pageRelease(`#r=${r}&z=1`, site), { release: '2025-fixed', rewrite: true }, r);
-  assert.equal(pageRelease('#r=2031&z=3', site).release, '2025-fixed');                      // a release this site does not have
-  for (const r of site.releases) assert.ok(['2011-fixed-3', '2025-fixed'].includes(correctedRelease(r.id)));
+test('an empty address and a 2025-fixed link open 2025-fixed as they are', () => {
+  assert.deepEqual(pageRelease(''), { release: '2025-fixed', rewrite: false });
+  assert.deepEqual(pageRelease('#'), { release: '2025-fixed', rewrite: false });
+  assert.deepEqual(pageRelease('#r=2025-fixed&z=29&p=short'), { release: '2025-fixed', rewrite: false });
 });
 
-test('three links from the previous dashboard open the right place and settings', () => {
+test('every other release, or no r at all, opens 2025-fixed and the address is rewritten', () => {
+  for (const r of ['2011', '2011-fixed-3', '2011-thesis', '2011-corrected', '2011-fixed', '2011-improved-3', '2025-mirror', '2025-improved', '2025-store-2', '2025-land', 'unknown', '2031'])
+    assert.deepEqual(pageRelease(`#r=${r}&z=1`), { release: '2025-fixed', rewrite: true }, r);
+  assert.deepEqual(pageRelease('#z=36&p=short'), { release: '2025-fixed', rewrite: true });     // a link made before releases existed
+  assert.deepEqual(pageRelease('#r='), { release: '2025-fixed', rewrite: true });
+});
+
+test('old links keep their place and settings on the 2025 data, and the rewritten address names 2025-fixed', () => {
   const ids = Object.keys(JSON.parse(fs.readFileSync(new URL('../public/data/2025-fixed/regions.json', import.meta.url), 'utf8')).regions).map(Number);
-  // 1. a full link: version, place, long-term preset, two changed settings, typed land and population
-  const a = '#r=2011-corrected&z=15&p=long&o=food:1.5,meategg:0.05&l=cropping:12000&pop=5400000';
-  assert.deepEqual(pageRelease(a, site), { release: '2011-fixed-3', rewrite: true });
-  const sa = decodeState(a, ids, '2011-fixed-3');
-  assert.deepEqual([sa.zone, sa.preset, sa.overrides, sa.land, sa.population], [15, 'long', { food: 1.5, meategg: 0.05 }, { cropping: 12000 }, 5400000]);
-  assert.match(decodeURIComponent(encodeState(sa)), /^r=2011-fixed-3&z=15&p=long&o=food:1\.5,meategg:0\.05&l=cropping:12000&pop=5400000$/);
-  // 2. a link made before releases existed: no r, so the 2011 data
-  const b = '#z=36&p=short&o=losses:0.06';
-  assert.deepEqual(pageRelease(b, site), { release: '2011-fixed-3', rewrite: true });
-  const sb = decodeState(b, ids, '2011-fixed-3'); assert.deepEqual([sb.zone, sb.preset, sb.overrides], [36, 'short', { losses: 0.06 }]);
-  // 3. a 2025 as-published link: the corrected 2025 release, same place and settings
-  const c = '#r=2025-mirror&z=29&p=short&o=resilience:10,activity:2';
-  assert.deepEqual(pageRelease(c, site), { release: '2025-fixed', rewrite: true });
-  const sc = decodeState(c, ids, '2025-fixed'); assert.deepEqual([sc.zone, sc.preset, sc.overrides], [29, 'short', { resilience: 10, activity: 2 }]);
+  const cases = [
+    ['#r=2011-corrected&z=15&p=long&o=food:1.5,meategg:0.05&l=cropping:12000&pop=5400000', [15, 'long', { food: 1.5, meategg: 0.05 }, { cropping: 12000 }, 5400000]],
+    ['#r=2011&z=36&p=short&o=losses:0.06', [36, 'short', { losses: 0.06 }, {}, null]],
+    ['#r=2011-fixed-3&z=29', [29, 'short', {}, {}, null]],
+    ['#r=2011-thesis&z=3&p=long', [3, 'long', {}, {}, null]],
+    ['#r=2025-mirror&z=29&p=short&o=resilience:10,activity:2', [29, 'short', { resilience: 10, activity: 2 }, {}, null]],
+    ['#r=2025-improved&z=1&p=short', [1, 'short', {}, {}, null]],
+    ['#r=unknown&z=41', [41, 'short', {}, {}, null]],
+    ['#z=36&p=short&o=losses:0.06', [36, 'short', { losses: 0.06 }, {}, null]],
+  ];
+  for (const [hash, want] of cases) {
+    const { release } = pageRelease(hash); const st = decodeState(hash, ids, release);
+    assert.deepEqual([st.zone, st.preset, st.overrides, st.land, st.population], want, hash);
+    assert.match(encodeState(st), /^r=2025-fixed&z=\d+&p=(short|long)/, hash);
+    assert.equal(decodeState(`#${encodeState(st)}`, ids, release).zone, want[0]);
+  }
   const reg = { land: { cropping: 1 }, presets: { short: { food: 1, activity: 1 } }, population: 7 };
-  assert.equal(inputsFor(reg, sc, true).activity, 2);
+  assert.equal(inputsFor(reg, decodeState(cases[4][0], ids, '2025-fixed'), true).activity, 2);
 });
