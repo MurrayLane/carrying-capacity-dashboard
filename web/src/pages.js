@@ -8,6 +8,8 @@ import { makeStatusMap, swatch } from './ui/statusmap.js';
 import zonesUrl from './data/zones.json?url';
 
 const THESIS = 'https://eprints.qut.edu.au/67485/';
+// where the sources of the 2025 data are listed: every dataset with its origin, date, checksum and what was taken from it
+export const SOURCES_2025 = `${REPO}/blob/main/qa/sources_register.csv`;
 const trustedLinks = el => { el.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; }); return el; };
 const page = (...kids) => h('div', { class: 'page' }, ...kids);
 
@@ -23,6 +25,7 @@ export function mountMethods(root) {
     h('h1', {}, 'Methods'),
     h('p', {}, 'The dashboard estimates how many people a landscape could support from its own land, if the population produced everything it consumed within the boundary. It is a land budget for food, textiles, timber and liquid fuel. It does not model water, electricity, shelter beyond land area, trade or environmental damage, so its answers are limits on land rather than forecasts.'),
     h('div', { class: 'callout' }, 'Everything here is described in full in ', h('a', { href: THESIS }, 'the thesis'), ', chapter 8. The model itself is an Excel workbook in the ', h('a', { href: REPO }, 'repository'), '; the website evaluates that workbook in your browser.'),
+    h('p', { id: 'data-2025' }, 'The dashboard opens on the 2025 data, whose sources are listed in the ', h('a', { href: SOURCES_2025 }, 'sources register'), ' of the repository; the Data used table below describes the 2011 data.'),
     h('h2', {}, 'How an estimate is made'),
     h('ol', {}, [
       'Choose a zone. Each zone has default areas of five land types (cropping, pasture, non-agricultural, infrastructure, nature reserve) and a current population.',
@@ -34,7 +37,7 @@ export function mountMethods(root) {
       'Land left over is excess land. A zone is over capacity when its current population exceeds the estimate.']
       .map(t => h('li', {}, t))),
     h('h2', {}, 'The scale effect'),
-    h('p', {}, 'A zone treated as one unit usually supports more people than the sum of its regions each treated as self-sufficient, because a surplus of pasture in one region cannot fill a shortage of cropping land in another. The dashboard shows both figures under Scale. The thesis (section 9.4) reports 40 million for Australia as one unit and 23 million as the sum of its regions.'),
+    h('p', {}, 'A zone treated as one unit usually supports more people than the sum of its regions each treated as self-sufficient, because a surplus of pasture in one region cannot fill a shortage of cropping land in another. The dashboard shows both figures under Explore further, The scale effect. The thesis (section 9.4) reports 40 million for Australia as one unit and 23 million as the sum of its regions.'),
     h('h2', {}, 'Land and population'),
     LAND.concat([{ key: 'p', label: 'Current population', field: 'inputPopulation' }]).map(l => { const t = help.areas[l.field]; return t ? h('details', {}, h('summary', {}, l.label), trustedLinks(h('div', { class: 'help-html', html: t.html }))) : null; }),
     h('h2', {}, 'Parameters'),

@@ -1,6 +1,8 @@
 /* The site's one stylesheet (the B157 design, promoted to every page by B159).
    Identity from 2011: a dark header band, bold condensed headings (Oswald 600, self-hosted), one orange used for the accent and the answer tiles.
-   Chart colours: the validated categorical slots without the orange (blue, aqua, violet, yellow, then grey), so orange always means "your choice". */
+   Chart colours: the validated categorical slots without the orange (blue, aqua, violet, yellow, then grey), so orange always means "your choice".
+   Status map (Since 2011): blue is under capacity and red is over, and under is the lighter of the two in both themes, so the two unchanged
+   categories differ in lightness as well as hue (relative luminance 0.46 against 0.14 light, 0.34 against 0.13 dark; decision 166). */
 @import '@fontsource/oswald/latin-600.css';
 
 :root {
@@ -27,7 +29,7 @@
     --s1: #338ced; --s1-ink: #161614; --s2: #00a888; --s2-ink: #161614; --s3: #9887ef; --s3-ink: #161614; --s4: #d28e05; --s4-ink: #161614;
     --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
     --good: #53c556; --bad: #eb6263;
-    --st-under: #4a8fdc; --st-over: #e05556; --st-under-pale: #1f3550; --st-over-pale: #4d2626; --st-under-ink: #6aabf1; --st-over-ink: #f07a7b;
+    --st-under: #5aa2f0; --st-over: #c22632; --st-under-pale: #1f3550; --st-over-pale: #4d2626; --st-under-ink: #6aabf1; --st-over-ink: #f07a7b;
   }
 }
 :root[data-theme="dark"] {
@@ -39,7 +41,7 @@
   --s1: #338ced; --s1-ink: #161614; --s2: #00a888; --s2-ink: #161614; --s3: #9887ef; --s3-ink: #161614; --s4: #d28e05; --s4-ink: #161614;
   --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
   --good: #53c556; --bad: #eb6263;
-  --st-under: #4a8fdc; --st-over: #e05556; --st-under-pale: #1f3550; --st-over-pale: #4d2626; --st-under-ink: #6aabf1; --st-over-ink: #f07a7b;
+  --st-under: #5aa2f0; --st-over: #c22632; --st-under-pale: #1f3550; --st-over-pale: #4d2626; --st-under-ink: #6aabf1; --st-over-ink: #f07a7b;
 }
 
 * { box-sizing: border-box; }
@@ -348,10 +350,10 @@ dialog.help-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   .tile { padding: 8px 10px 10px; }
   .tile .v { font-size: 1.75rem; }
   .tile .s { font-size: 0.8rem; }
-  .scen { padding: 8px 0 8px 12px; }
+  .scen { padding: 8px 12px; }
   .scen-line { flex-direction: column; align-items: stretch; gap: 2px; }
   .scen-label { width: auto; }
-  .scen-row { flex-wrap: nowrap; overflow-x: auto; padding: 2px 12px 4px 0; scrollbar-width: thin; }
+  .scen-row { flex-wrap: wrap; row-gap: 6px; padding: 2px 0 4px; }   /* chips wrap onto more lines, so Reset and Custom are always in view */
   [data-tip]::after { display: none; }
   .sliders, .more .sliders { grid-template-columns: minmax(0, 1fr); }
   .land { grid-template-columns: repeat(2, minmax(0, 1fr)); }

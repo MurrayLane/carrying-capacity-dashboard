@@ -1,6 +1,6 @@
 // The status map of the Since 2011 page: the regions coloured by how their status changed between the 2011 and the 2025 data,
 // with an enlarged inset of the south-east coast (Brisbane to Adelaide), where the regions are small.
-// Colour is blue for under capacity and red for over (the diverging pair); a change of status is a hatch of the 2025 colour over a pale
+// Colour is blue for under capacity and red for over, the blue the lighter in both themes (decision 166); a change of status is a hatch of the 2025 colour over a pale
 // 2011 colour, at 45 degrees for over to under and 135 degrees for under to over, so the four categories read in greyscale too.
 // Projection as the locator map: x = longitude times cos(-25 degrees), y = latitude (flipped).
 import { h } from '../lib.js';

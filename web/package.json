@@ -8,7 +8,7 @@
     "build:data": "node scripts/build-data.mjs && node scripts/make-since-2011.mjs",
     "results": "npm run build:data && node scripts/make-results.mjs && node scripts/make-since-2011.mjs && node scripts/make-method-effects.mjs && node scripts/make-scenarios.mjs && node scripts/make-scenarios.mjs --release 2025-fixed && node scripts/make-scale-curve.mjs",
     "dev": "npm run build:data && vite",
-    "build": "npm run build:data && vite build",
+    "build": "npm run build:data && vite build && node scripts/published-data.mjs --check",
     "preview": "vite preview",
     "test": "npm run build:data && node --test test/*.test.js"
   },

@@ -12,7 +12,7 @@ import { ModelClient } from './model/client.js';
 import { makePicker } from './ui/picker.js';
 import { makeLocator } from './ui/locator.js';
 import * as ch from './ui/charts.js';
-import { SCENARIOS, DIETS, withScenario, withDiet, withReset, activeDiet, activeScenario as matchScenario } from './scenarios.js';
+import { SCENARIOS, DIETS, withScenario, withDiet, withReset, activeDiet, activeScenario as matchScenario, sentenceClause } from './scenarios.js';
 
 // ---- fixed content ------------------------------------------------------------------------------------------------------
 // Which release a link opens (decisions 158 and 161) is decided in state.js, so the tests can check it.
@@ -115,9 +115,9 @@ export async function mountDashboard(root) {
   const customTag = h('span', { class: 'custom-tag', hidden: true }, 'Custom');
   const scenRow = h('div', { class: 'scen-row', role: 'group', 'aria-label': 'Scenarios' },
     SCENARIOS.map(sc => (scenBtns[sc.id] = h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': 'false', 'data-tip': sc.tip, 'aria-description': sc.tip, onclick: () => applyScenario(sc) }, sc.label))),
-    h('button', { type: 'button', class: 'chipbtn reset', 'data-tip': 'Clear every change, typed land and population included, and go back to Today and the current diet.', 'aria-description': 'Clear every change and go back to Today and the current diet.', onclick: () => { st = withReset(st); commit(true, 'all'); } }, 'Reset'),
+    h('button', { type: 'button', class: 'chipbtn reset', 'data-tip': 'Clear every change, typed land and population included, and go back to Today and the default diet.', 'aria-description': 'Clear every change and go back to Today and the default diet.', onclick: () => { st = withReset(st); commit(true, 'all'); } }, 'Reset'),
     customTag);
-  // the diet row (decision 165): only the meat and eggs setting, kept across scenarios
+  // the diet row (decision 165): only the meat and eggs setting, kept across scenarios (Healthier lives presses Dietary guidelines, decision 166)
   const dietBtns = {};
   const dietRow = h('div', { class: 'scen-row', role: 'group', 'aria-label': 'Diet' },
     DIETS.map(d => (dietBtns[d.id] = h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': 'false', 'data-tip': d.tip, 'aria-description': d.tip, dataset: { diet: d.id }, onclick: () => { st = withDiet(st, d); commit(true, 'all'); } }, d.label))));
@@ -334,7 +334,7 @@ export async function mountDashboard(root) {
     ans.pctV.textContent = Number.isFinite(pct) ? `${pct >= 10 ? fmt0(pct) : fmt1(pct)}%` : 'No capacity';
     ans.status.replaceChildren(svgIcon(at ? 'at' : over ? 'over' : 'under'), at ? 'At capacity' : over ? 'Over capacity' : 'Under capacity');
     const ratio = pop > 0 ? cap / pop : Infinity;
-    const clause = [(SCENARIOS.find(sc => sc.id === activeScenario()) || {}).clause, (DIETS.find(d => d.id === activeDiet(st)) || {}).clause].filter(Boolean).join(', ');
+    const clause = sentenceClause(activeScenario(), activeDiet(st));
     const tail = clause ? `, ${clause}.` : ' under these settings.';
     if (cap <= 0) ans.sentence.replaceChildren(`${name} could not feed anyone from its own land`, clause ? tail : '.');
     else if (ratio >= 1.05) ans.sentence.replaceChildren(`${name} could feed `, h('b', {}, `${ratio >= 10 ? fmt0(ratio) : fmt1(ratio)} times`), ` its current population of ${people(pop)}`, tail);

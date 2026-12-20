@@ -143,9 +143,11 @@ export function pairedBars(rows, width, { a, b }) {
 
 const TICKS = [1, 10, 100, 1000, 10000];
 // ---- all regions: population as a % of capacity, a log scale either side of 100% -----------------------------------------
-// Wide: names in a column to the left. Narrow (a phone): each name sits above its bar, so long names never need truncating.
+// Wide: names in a column to the left. Narrow (a phone): each name sits on its own line above its bar, and the grid and the 100% line
+// stop short of that line, so a long name never crosses a bar or a line (decision 166). Only a name wider than the whole chart is
+// shortened, with the full name in the tooltip.
 export function regionsChart(rows, width, { onPick, aria = 'All 53 regions ranked by current population as a percentage of carrying capacity' }) {
-  const narrow = width < 560; const labelW = narrow ? 0 : 230; const valW = narrow ? 34 : 44;
+  const narrow = width < 560; const labelW = narrow ? 0 : 230; const valW = 58;              // room for the widest value, such as "34,944%"
   const rowH = narrow ? 30 : 17, barH = narrow ? 11 : 13, head = 26, axisH = 22; const n = rows.length; const H = head + n * rowH + axisH;
   const lo = Math.log10(1), hi = Math.log10(40000); const plotX = labelW + (narrow ? 0 : 6) + valW, plotW = width - plotX - valW;
   const xOf = p => plotX + (Math.log10(Math.min(Math.max(p, 1), 40000)) - lo) / (hi - lo) * plotW; const x100 = xOf(100);
@@ -153,8 +155,14 @@ export function regionsChart(rows, width, { onPick, aria = 'All 53 regions ranke
   // side headings carry the status in words and an arrow, not colour
   svg.append(s('text', { x: x100 - 8, y: 14, 'text-anchor': 'end', class: 'b' }, narrow ? '\u25C0 Under capacity' : '\u25C0 Under capacity: room to spare'),
     s('text', { x: x100 + 8, y: 14, class: 'b' }, narrow ? 'Over \u25B6' : 'Over capacity: more people than the land feeds \u25B6'));
-  for (const t of narrow ? [1, 100, 10000] : TICKS.filter(t => t >= 1)) svg.append(s('line', { x1: xOf(t), x2: xOf(t), y1: head - 4, y2: head + n * rowH, class: t === 100 ? 'ref' : 'grid' }),
-    s('text', { x: xOf(t), y: H - 6, 'text-anchor': 'middle', class: t === 100 ? 'b' : '' }, `${fmt0(t)}%`));
+  // narrow: the lines run only beside the bars (from the bar's top to 2 px above the next name), never through a name
+  const spans = narrow ? rows.map((_, i) => [head + i * rowH + 15, head + (i + 1) * rowH - 2]) : [[head - 4, head + n * rowH]];
+  for (const t of narrow ? [1, 100, 10000] : TICKS.filter(t => t >= 1)) {
+    for (const [y1, y2] of spans) svg.append(s('line', { x1: xOf(t), x2: xOf(t), y1, y2, class: t === 100 ? 'ref' : 'grid' }));
+    svg.append(s('text', { x: xOf(t), y: H - 6, 'text-anchor': 'middle', class: t === 100 ? 'b' : '' }, `${fmt0(t)}%`));
+  }
+  const maxChars = Math.floor(width / 6.6);                        // about 6.6 px a character at 12 px
+  const fit = name => (narrow && name.length > maxChars ? `${name.slice(0, maxChars - 1).trimEnd()}\u2026` : name);
   rows.forEach((r, i) => {
     const y = head + i * rowH; const p = r.pct; const xv = Number.isFinite(p) ? xOf(p) : plotX + plotW;
     const x = Math.min(xv, x100), w = Math.max(2, Math.abs(xv - x100));
@@ -165,7 +173,7 @@ export function regionsChart(rows, width, { onPick, aria = 'All 53 regions ranke
     const g = s('g', { class: onPick ? 'row pick' : 'row', tabindex: 0, role: onPick ? 'button' : null,
       'aria-label': `${r.name}: ${Number.isFinite(p) ? `${valText} of capacity, ${over ? 'over' : 'under'} capacity` : 'no carrying capacity, over capacity'}${r.on ? ', chosen' : ''}` },
       s('rect', { x: 0, y, width, height: rowH, class: 'hit' }),
-      narrow ? s('text', { x: 0, y: y + 11, class: r.on ? 'b halo' : 'ink halo' }, r.name)
+      narrow ? s('text', { x: 0, y: y + 11, class: r.on ? 'b' : 'ink' }, fit(r.name))
         : s('text', { x: labelW, y: y + rowH / 2 + 4, 'text-anchor': 'end', class: r.on ? 'b' : 'ink' }, r.name),
       bar(x, by, w, barH, fill),
       showVal ? (Number.isFinite(p) ? s('text', { x: over ? x + w + 4 : x - 4, y: by + barH / 2 + 4, 'text-anchor': over ? 'start' : 'end', class: r.on ? 'b' : '' }, valText)
