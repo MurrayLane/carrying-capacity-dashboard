@@ -1,0 +1,16 @@
+# Builder brief B170: independent scenario and diet rows; Sustainable living (decision 176)
+
+Plain language; no em dashes; no time words. No git; no subagents; no network (`--offline`). Work in `web/` and `qa/reports/B170_independent_rows.md` only. Read `qa/DECISIONS.md` rows 164 to 176 and `web/src/scenarios.js`.
+
+## Rules (simple and predictable; remove all the coupling logic of decisions 166 and 175)
+
+1. **Diet row** sets ONLY the meat and eggs setting: Current diet = the place's Today default (12% everywhere, B169 checked), Dietary guidelines 7.5%, Vegetarian 2.5%, Vegan 0%. It never changes any other setting, including red meat. The pressed diet is the one whose value equals the effective meat and eggs setting (override, else the preset's default); otherwise none (a hand-set value).
+2. **Scenario row** sets every other setting from its preset and its own changes, and NEVER changes meat and eggs: choosing a scenario keeps the current effective meat and eggs value (store it as an override when it differs from the new preset's default). A meat and eggs value set by hand is kept too (it is the visitor's diet choice, shown as no diet pressed). The pressed scenario is worked out ignoring meat and eggs entirely.
+3. **Scenarios:** Today (preset short); Sustainable living (preset long, time frame 1 year: an average year; every other Long term setting kept); Long term (preset long); Drought year (preset short, time frame 10). Healthier lives is removed everywhere (code, tests, help, Methods if mentioned).
+4. Page opens on Today and Current diet. Reset: Today, Current diet, no typed land or population.
+5. **Wording:** Sustainable living tip and line: the Long term way of life (all farming organic, no avoidable waste, all fuel biofuel at 210 L a person, fewer textiles, less infrastructure land, more land for nature, high activity: list only what the Long term preset actually changes, from the data) in an average year. Long term tip and line: the same way of life planned for the worst harvest in 100 years, adding: "For Australia this gives 15.6 million people with the Dietary guidelines diet." (check the figure). No line says a scenario chooses a diet. The sentence under the tiles: scenario clause plus diet clause, each from its own row only. No "Healthier", no "Default diet".
+6. Tests: rewrite the scenario tests for the new rules: every scenario × every diet gives the pressed pair back after a link reload for Australia and two regions; choosing a scenario never changes meat and eggs; choosing a diet never changes anything but meat and eggs; Reset; figures for Australia: Today × each diet (41,503,537 on Current diet), Long term × Dietary guidelines 15,623,209, Long term × Current diet, Sustainable living × Current diet and × Dietary guidelines, Drought year × Current diet 30,810,607. Report every figure in a table.
+
+## Checks
+
+`npm run build:data --offline && npm test --offline && npm run build --offline` exit 0; Playwright at 1280 mouse and 390 touch, light and dark: click each scenario then each diet and the reverse order, the pressed buttons and figure match the table whatever the order; a copied link restores both rows; chip rows wrap with no sideways scroll; no console errors. Report with changed files and test counts.
