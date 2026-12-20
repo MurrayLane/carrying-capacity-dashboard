@@ -76,9 +76,10 @@ test('the Vegan tip gives its reason, and the numbers behind it hold for Austral
 
 test('the line under the chips says what the pressed scenario and diet mean, without "frugal"', () => {
   const r = json('public/data/2025-fixed/regions.json').regions[1];
-  assert.equal(choiceLine('today', 'current', 'short', r.presets.short), `${SCENARIOS[0].desc} Diet: the current Australian diet, meat and eggs 12% of the diet.`);
-  assert.match(choiceLine('long', 'current', 'long', r.presets.long), /^Long term: .* Diet: the guideline diet, meat and eggs 7\.5% of the diet\.$/);
-  assert.match(choiceLine('custom', 'custom', 'short', r.presets.short), /^Custom: .*keeps the place\. Diet: meat and eggs set by hand\.$/);
+  assert.equal(choiceLine('today', 'current', r.presets), `${SCENARIOS[0].desc} Diet: the current Australian diet, meat and eggs 12% of the diet, red meat 57.8% of meat.`);
+  assert.match(choiceLine('long', 'guidelines', r.presets), /^Long term: .* Diet: the national dietary guidelines, meat and eggs 7\.5% of the diet, with dairy as the guidelines set it\.$/);
+  assert.match(choiceLine('long', 'current', r.presets), /^Long term: .* Diet: the current Australian diet, meat and eggs 12% of the diet, red meat 57\.8% of meat\.$/);
+  assert.match(choiceLine('custom', 'custom', r.presets), /^Custom: .*keeps the place\. Diet: meat and eggs set by hand\.$/);
   for (const x of [...SCENARIOS, ...DIETS]) assert.doesNotMatch(`${x.tip} ${x.desc || ''} ${x.clause}`, /frugal|short-term|the data\b/i, x.id);
   assert.match(read('src/dashboard.js'), /choiceDesc\.textContent = choiceLine\(/);
 });

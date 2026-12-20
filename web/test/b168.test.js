@@ -92,7 +92,7 @@ test('the sentence figures agree with the printed multiple (Western Australia 3.
   const num = s => Number(s.replace(/,/g, '').replace(' million', '')) * (s.includes('million') ? 1e6 : 1);
   let n = 0, three = 0;
   for (const [id, r] of Object.entries(data.regions)) for (const sc of SCENARIOS) for (const diet of [DIETS[0], DIETS[DIETS.length - 1]]) {
-    const st = withDiet(withScenario({ zone: Number(id), preset: 'short', overrides: {}, land: {}, population: null }, sc, r.presets), diet);
+    const st = withDiet(withScenario({ zone: Number(id), preset: 'short', overrides: {}, land: {}, population: null }, sc, r.presets), diet, r.presets);
     const inp = inputsFor(r, st, true); const cap = ev.evaluate(r, inp).capacity, pop = inp.population; if (!(cap > 0) || !(pop > 0)) continue;
     const m = multiple(cap, pop); if (!/^\d+(\.\d+)?( times)?$/.test(m.v)) continue;
     const f = sentenceFigures(cap, pop, m); n++;

@@ -111,12 +111,12 @@ export async function mountDashboard(root) {
   const customTag = h('span', { class: 'custom-tag', hidden: true }, 'Custom');
   const scenRow = h('div', { class: 'scen-row', role: 'group', 'aria-label': 'Scenarios' },
     SCENARIOS.map(sc => (scenBtns[sc.id] = h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': 'false', 'data-tip': sc.tip, 'aria-description': sc.tip, onclick: () => applyScenario(sc) }, sc.label))),
-    h('button', { type: 'button', class: 'chipbtn reset', 'data-tip': 'Clear every change, typed land and population included, and go back to Today and the default diet. The place you chose stays.', 'aria-description': 'Clear every change and go back to Today and the default diet. The place you chose stays.', onclick: () => { st = withReset(st); commit(true, 'all'); } }, 'Reset'),
+    h('button', { type: 'button', class: 'chipbtn reset', 'data-tip': 'Clear every change, typed land and population included, and go back to Today and the current diet. The place you chose stays.', 'aria-description': 'Clear every change and go back to Today and the current diet. The place you chose stays.', onclick: () => { st = withReset(st); commit(true, 'all'); } }, 'Reset'),
     customTag);
-  // the diet row (decision 165): only the meat and eggs setting, kept across scenarios (Healthier lives presses Dietary guidelines, decision 166)
+  // the diet row (decisions 165, 175): only the diet-managed settings; a scenario presses its own diet unless another was chosen (scenarios.js)
   const dietBtns = {};
   const dietRow = h('div', { class: 'scen-row', role: 'group', 'aria-label': 'Diet' },
-    DIETS.map(d => (dietBtns[d.id] = h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': 'false', 'data-tip': d.tip, 'aria-description': d.tip, dataset: { diet: d.id }, onclick: () => { st = withDiet(st, d); commit(true, 'all'); } }, d.label))));
+    DIETS.map(d => (dietBtns[d.id] = h('button', { type: 'button', class: 'chipbtn', 'aria-pressed': 'false', 'data-tip': d.tip, 'aria-description': d.tip, dataset: { diet: d.id }, onclick: () => { st = withDiet(st, d, region().presets); commit(true, 'all'); } }, d.label))));
   // what the pressed chips mean, always in view (a touch screen has no hover tips)
   const choiceDesc = h('p', { class: 'scen-desc', id: 'choice-line', 'aria-live': 'polite' });
   const scenCard = h('section', { class: 'card scen', 'aria-label': 'Scenarios and diet' },
@@ -283,9 +283,9 @@ export async function mountDashboard(root) {
     const act = activeScenario();
     for (const sc of SCENARIOS) scenBtns[sc.id].setAttribute('aria-pressed', String(sc.id === act));
     customTag.hidden = act !== 'custom';
-    const diet = activeDiet(st);
+    const diet = activeDiet(st, reg.presets);
     for (const d of DIETS) dietBtns[d.id].setAttribute('aria-pressed', String(d.id === diet));
-    choiceDesc.textContent = choiceLine(act, diet, st.preset, def);
+    choiceDesc.textContent = choiceLine(act, diet, reg.presets);
     document.title = `${nameOf(st.zone)} | Carrying Capacity Dashboard`;
   }
   const writeUrl = push => { const url = `#${encodeState(st)}`; if (url === location.hash) return; if (push) history.pushState(null, '', url); else history.replaceState(null, '', url); };
@@ -358,7 +358,7 @@ export async function mountDashboard(root) {
     ans.pctK.textContent = none ? 'Carrying capacity is' : 'Current population is'; ans.ofK.hidden = none;
     ans.pctV.textContent = none ? 'None' : `${pct >= 10 ? fmt0(pct) : fmt1(pct)}%`;
     ans.status.hidden = false; ans.status.replaceChildren(svgIcon(over ? 'over' : 'under'), over ? 'Over capacity' : 'Under capacity');
-    const clause = sentenceClause(activeScenario(), activeDiet(st));
+    const clause = sentenceClause(activeScenario(), activeDiet(st, region().presets), st.preset);
     if (none) ans.sentence.replaceChildren(`${name} could not support anyone from its own land`, clause ? `, ${clause}.` : '.');
     else { const fig = sentenceFigures(cap, pop, m); ans.sentence.replaceChildren(`${name} could support `, h('b', { id: 'answer-capacity', title: `${fmt0(cap)} people` }, `${fig.cap} people`), `, ${m.v === 'All' || m.v === 'Just under' ? `${m.v.toLowerCase()} ${m.rest}` : `${m.v} ${m.rest}`} of ${fig.pop}`, clause ? `, ${clause}.` : ', under these settings.'); }
   }
@@ -451,7 +451,7 @@ export async function mountDashboard(root) {
     if (!last) return; const { sel, r } = last; const name = nameOf(last.zone); const q = v => `"${String(v).replaceAll('"', '""')}"`;
     const methods = new URL('methods.html#data-used', base).href; const num = v => (Number.isFinite(v) ? v : '');
     const lines = [['# Carrying Capacity Dashboard'], [`# Sources and years of each input: Methods, Data used (${methods})`], [`# Link to these settings: ${location.href}`], ['# Percent settings are shown as on the page'], [], ['item', 'value', 'unit']];
-    lines.push(['place', name, ''], ['scenario', (SCENARIOS.find(s => s.id === activeScenario()) || { label: 'Custom' }).label, ''], ['diet', (DIETS.find(d => d.id === activeDiet(st)) || { label: 'Custom' }).label, ''], ['defaults', st.preset === 'long' ? 'Long term' : 'Today', '']);
+    lines.push(['place', name, ''], ['scenario', (SCENARIOS.find(s => s.id === activeScenario()) || { label: 'Custom' }).label, ''], ['diet', (DIETS.find(d => d.id === activeDiet(st, region().presets)) || { label: 'Custom' }).label, ''], ['defaults', st.preset === 'long' ? 'Long term' : 'Today', '']);
     LAND.forEach(l => lines.push([`Land area: ${l.label}`, Math.round(sel[l.key]), 'km²'])); lines.push(['Current population', Math.round(sel.population), 'people']);
     [...MAIN, ...MORE].forEach(k => lines.push([PARAMS[k].caption, shown(k, sel[k]), PARAMS[k].unit.trim() || PARAMS[k].desc]));
     lines.push([], ['Carrying capacity population', Math.round(r.capacity), 'people'], ['Current population as % of capacity', r.capacity > 0 ? num(Number((sel.population / r.capacity * 100).toFixed(1))) : 'no capacity', '%']);
