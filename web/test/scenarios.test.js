@@ -13,21 +13,20 @@ import help from '../src/data/help.json' with { type: 'json' };
 const read = p => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const load = id => ({ model: read(`../public/data/${id}/model.json`), regions: read(`../public/data/${id}/regions.json`).regions });
 const fresh = () => ({ zone: 1, preset: 'short', overrides: {}, land: {}, population: null });
-const LISTED = { today: ['short', {}], sustainable: ['long', { resilience: 1 }], long: ['long', {}], drought: ['short', { resilience: 10 }] };
+const LISTED = { today: ['short', {}], long: ['long', {}], drought: ['short', { resilience: 10 }] };
 const DIET_VALUES = { current: null, guidelines: 0.075, vegetarian: 0.025, vegan: 0 };
 const sc = id => SCENARIOS.find(s => s.id === id), diet = id => DIETS.find(d => d.id === id);
 const meatOf = (d, p) => (d.id === 'current' ? p.short[DIET_KEY] : d.value);
 const go = (p, st, ...steps) => steps.reduce((s, x) => (SCENARIOS.includes(x) ? withScenario(s, x, p) : withDiet(s, x, p)), st);
 const PLACES = ['2025-fixed', '2011-fixed-3'];
 
-test('the rows, in order: Today, Sustainable living, Long term, Drought year (Reset is separate); Current diet, Dietary guidelines, Vegetarian, Vegan', () => {
-  assert.deepEqual(SCENARIOS.map(s => s.label), ['Today', 'Sustainable living', 'Long term', 'Drought year']);
+test('the rows, in order: Today, Long term, Drought year (Reset is separate); Current diet, Dietary guidelines, Vegetarian, Vegan', () => {
+  assert.deepEqual(SCENARIOS.map(s => s.label), ['Today', 'Long term', 'Drought year']);
   assert.deepEqual(DIETS.map(d => d.label), ['Current diet', 'Dietary guidelines', 'Vegetarian', 'Vegan']);
   assert.equal(diet('current').tip, 'The current Australian diet: meat and eggs at 12% of the diet.');
   assert.match(CUSTOM_DESC, /Reset goes back to Today and the current diet/);
   const WAY = 'high activity, no avoidable waste, all food waste fed to animals, all farming organic, all fuel biofuel (210 L a person a year), red meat at 50% of meat, fewer textiles, more timber, less land for infrastructure and more land for nature';
-  assert.equal(sc('sustainable').tip, `The Long term way of life in an average year: ${WAY}.`);
-  assert.equal(sc('long').tip, `The Sustainable living way of life planned for the worst harvest in 100 years: ${WAY}. For Australia this gives 15.6 million people with the Dietary guidelines diet.`);
+  assert.equal(sc('long').tip, `A way of life planned for the worst harvest in 100 years: ${WAY}. For Australia this gives 15.6 million people with the Dietary guidelines diet.`);
   for (const x of [...SCENARIOS, ...DIETS]) {
     assert.ok(x.tip && !x.tip.includes(String.fromCharCode(0x2014)), `${x.id}: tip`);
     assert.doesNotMatch(`${x.tip} ${x.desc || ''} ${x.clause}`, /healthier|default diet|chooses? a diet|own diet/i, x.id);
@@ -121,7 +120,6 @@ test('choosing a scenario never changes meat and eggs; choosing a diet never cha
   assert.deepEqual(go(p, fresh(), sc('long')).overrides, { [DIET_KEY]: 0.12 });                  // the current diet is kept
   assert.deepEqual(go(p, fresh(), diet('guidelines'), sc('long')).overrides, {});
   assert.deepEqual(go(p, fresh(), sc('long'), diet('current')).overrides, { [DIET_KEY]: 0.12 });
-  assert.deepEqual(go(p, fresh(), sc('sustainable'), diet('guidelines')).overrides, { resilience: 1 });
   assert.deepEqual(scenarioOverrides(sc('drought'), p), { resilience: 10 });
 });
 
@@ -133,7 +131,6 @@ test('the pressed diet comes from the effective meat and eggs value; anything un
   // the scenario is worked out ignoring meat and eggs, but not other settings
   assert.equal(activeScenario({ ...fresh(), preset: 'long', overrides: { meategg: 0 } }, p), 'long');
   assert.equal(activeScenario({ ...fresh(), preset: 'long', overrides: { redmeat: 0.4 } }, p), 'custom');
-  assert.equal(activeScenario({ ...fresh(), preset: 'long', overrides: { resilience: 1, meategg: 0.12 } }, p), 'sustainable');
 });
 
 test('Reset gives Today and Current diet, with no typed land or population', () => {
@@ -148,7 +145,6 @@ test('Reset gives Today and Current diet, with no typed land or population', () 
 test('the sentence clause: the scenario clause plus the diet clause, each from its own row', () => {
   assert.equal(sentenceClause('today', 'current'), 'on the current Australian diet');
   assert.equal(sentenceClause('drought', 'current'), 'in a 1-in-10 dry year, the worst harvest in 10 years, on the current Australian diet');
-  assert.equal(sentenceClause('sustainable', 'guidelines'), 'with the Long term way of life, in an average year, on a diet that follows the dietary guidelines');
   assert.equal(sentenceClause('long', 'vegan'), 'with the Long term way of life, planned for the worst harvest in 100 years, on a vegan diet');
   assert.equal(sentenceClause('today', 'vegetarian'), 'on a vegetarian diet with eggs and dairy');
   assert.equal(sentenceClause('long', 'custom'), 'with the Long term way of life, planned for the worst harvest in 100 years');
@@ -167,7 +163,6 @@ test('the line under the chips names the diet in use', () => {
 
 const FIGURES = {
   'today current': 41503537, 'today guidelines': 48240815, 'today vegetarian': 118036958, 'today vegan': 112449162,
-  'sustainable current': 25558281, 'sustainable guidelines': 34274878, 'sustainable vegetarian': 47059338, 'sustainable vegan': 44911391,
   'long current': 11650001, 'long guidelines': 15623209, 'long vegetarian': 21450635, 'long vegan': 20471555,
   'drought current': 30810607, 'drought guidelines': 35812100, 'drought vegetarian': 87626034, 'drought vegan': 83477872,
 };
