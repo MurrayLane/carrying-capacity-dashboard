@@ -1,0 +1,17 @@
+# Builder brief B169: a true "Current diet" button (decision 175)
+
+Plain language; no em dashes; no time words. No git; no subagents; no network (`--offline`). Work in `web/` and `qa/reports/B169_current_diet.md` only. Read `qa/DECISIONS.md` rows 164 to 175 and `web/src/scenarios.js` (its header comment explains the current rules).
+
+## Behaviour
+
+1. Diet row: Current diet, Dietary guidelines, Vegetarian, Vegan. **Current diet** is always the current Australian diet: meat and eggs and red meat at the place's Today defaults (`presets.short`), whatever scenario is pressed. Under Long term that means overriding meat and eggs (Long term default 7.5%) and red meat (Long term default 50%) with the Today values.
+2. Each scenario has its own diet: Today and Drought year: Current diet; Long term and Healthier lives: Dietary guidelines.
+3. Choosing a scenario presses its own diet, unless the visitor had chosen a different named diet, that is, one that is not the previous scenario's own diet (when the previous state is Custom, take the own diet of its preset: short = current, long = guidelines). A chosen diet is kept. A meat value set by hand is not a diet choice and goes, as now. Examples that must hold: Today then Long term gives Long term on the guidelines (15,623,209 for Australia); Vegetarian then Long term keeps Vegetarian (21,450,635); Long term then Today gives Today on Current diet (41,503,537); Long term then Current diet gives the long-term settings on the current diet (report the figure); Healthier lives gives 46,339,667 with Dietary guidelines pressed; Vegetarian then Healthier lives keeps Vegetarian (89,797,718); Reset gives Today and Current diet.
+4. The Diet row's pressed button is worked out from the effective meat and eggs value (override, else the preset's default): equal to the Today default is Current diet, 7.5% Dietary guidelines, 2.5% Vegetarian, 0% Vegan, anything else none (Custom). The scenario row treats the diet-managed settings (meat and eggs; red meat when Current diet set it under Long term) as the Diet row's, so a named diet never makes the scenario Custom.
+5. Store overrides only where they differ from the preset's default (links stay short); a link must restore the same pressed buttons.
+6. Wording: Current diet tip "The current Australian diet: meat and eggs at 12% of the diet, red meat 57.8% of meat." (check both values against the Today defaults for Australia and every region; if any place differs, word it without numbers). Long term tip and line say it uses the dietary guidelines diet unless another diet is chosen. Reset tip and the Custom line say "Today and the current diet". The always-visible line names the diet in use. The sentence under the tiles: a scenario on its own diet says nothing extra about the diet for Today and Drought year, and "on a diet that follows the dietary guidelines" folded into the Long term and Healthier lives clauses; any other diet adds its clause. No "Default diet" left anywhere.
+7. Update the header comment of `scenarios.js` to the new rules, and the tests; add tests for every example in item 3 (figures via the existing model test helpers if available, otherwise the state transitions plus a browser check).
+
+## Checks
+
+`npm run build:data --offline && npm test --offline && npm run build --offline` exit 0; Playwright at 1280 mouse and 390 touch: every example in item 3 by clicking, with the pressed buttons and the figure; a copied link restores the buttons; no console errors; no sideways scroll. Report with changed files and test counts.
