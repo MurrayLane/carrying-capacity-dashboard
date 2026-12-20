@@ -66,9 +66,9 @@ test('every old link opens 2025-fixed with only 2025-fixed in the manifest', () 
     pruneData(dir); const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'releases.json'), 'utf8'));
     assert.deepEqual(manifest.releases.map(r => r.id), ['2025-fixed']); assert.equal(manifest.default, '2025-fixed');
     const cases = [
-      ['', false], ['#r=2025-fixed&z=1&p=short', false], ['#r=2011-fixed-3&z=1&p=short', true],
+      ['', false], ['#z=1&p=short', false], ['#r=2025-fixed&z=1&p=short', true], ['#r=2011-fixed-3&z=1&p=short', true],
       ['#r=2011&z=1&p=short', true], ['#r=2011-thesis', true], ['#r=2011-corrected&z=15&p=long', true],
-      ['#r=2011-improved-3', true], ['#z=36&p=short&o=losses:0.06', true],
+      ['#r=2011-improved-3', true], ['#z=36&p=short&o=losses:0.06', false],
       ['#r=2025-mirror&z=1&p=short', true], ['#r=2025-improved', true], ['#r=2025-store-2', true], ['#r=unknown', true], ['#r=nonsense', true],
     ];
     for (const [hash, rewrite] of cases) {
@@ -96,10 +96,13 @@ test('the wording check catches errors, corrections, errata and a "fixed" releas
     put('data/releases.json', '{"releases":[{"id":"2025-fixed","label":"2025 data"}]}');
     put('data/2025-fixed/regions.json', '{"note":"errors corrected"}'); put('assets/worker-x.js', 'throw Error("Internal Error")');
     const clean = checkWording(dir);
+    put('assets/zones-x.json', '{"note":"borders follow the older lines"}'); put('data/2025-fixed/model.json', '{"c":"Muth 2011"}');
+    assert.deepEqual(checkWording(dir).hits, [], 'model data files may carry 2011 in a citation; the pages here do not');
     assert.deepEqual(clean.hits, []); assert.equal(clean.library.length, 1, 'the bundled library is reported, not failed');
     assert.ok(!visitorFiles(dir).some(f => f.endsWith('regions.json')), 'model data files are not scanned');
     for (const [f, t] of [['about.html', '<p>See the corrections record.</p>'], ['methods.html', '<a href="x/ERRATA.md">record</a>'], ['assets/pages-y.js', 'h("p",{},"Corrected method: 2025 data")'],
-      ['assets/main-y.js', "h('b',{},'Errata')"], ['assets/main-z.js', 'h("p",{},"the errors found")'], ['assets/main-w.js', 'h("p",{},"the fixed method")'], ['data/releases.json', '{"label":"Corrected method"}']]) {
+      ['assets/main-y.js', "h('b',{},'Errata')"], ['assets/main-z.js', 'h("p",{},"the errors found")'], ['assets/main-w.js', 'h("p",{},"the fixed method")'], ['data/releases.json', '{"label":"Corrected method"}'],
+      ['index.html', '<p>Since 2011 the figure rose.</p>'], ['about.html', '<p>The mirror release.</p>'], ['assets/main-v.js', 'h("p",{},"the published version")'], ['assets/main-u.js', 'h("p",{},"Since 2011")']]) {
       const before = fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), 'utf8') : null;
       put(f, t); assert.equal(checkWording(dir).hits.length, 1, `${f}: ${t}`);
       if (before == null) fs.rmSync(path.join(dir, f)); else put(f, before);
@@ -113,7 +116,7 @@ test('the built site (when a build exists) has no error or correction wording ou
 
 test('the sources a visitor is served have no error or correction wording: page code, help text, pages', () => {
   const lits = src => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1').match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? [];
-  const words = /\berrata\b|ERRATA\.md|\bcorrect(?:ed|ion|ions|ly|s)?\b|\berrors?\b|(?<!2025-)\bfixed\b/i;
+  const words = /\berrata\b|ERRATA\.md|\bcorrect(?:ed|ion|ions|ly|s)?\b|\berrors?\b|(?<!2025-)\bfixed\b|(?<![\d.])2011(?!\d)|\bmirror\b|\bpublished version\b/i;
   for (const f of ['dashboard.js', 'pages.js', 'layout.js', 'scenarios.js', 'params.js', 'state.js', 'ui/charts.js', 'ui/picker.js', 'ui/locator.js', 'entry-dashboard.js'])
     for (const s of lits(fs.readFileSync(path.join(web, 'src', f), 'utf8'))) if (s !== "'error'") assert.doesNotMatch(s, words, `src/${f}: ${s}`);
   assert.doesNotMatch(fs.readFileSync(path.join(web, 'src', 'data', 'help.json'), 'utf8'), words);

@@ -1,7 +1,7 @@
 // The scenario lives in the URL hash, so a link is a saved scenario and Back undoes a change.
-//   #r=2025-fixed&z=15&p=short&o=food:1.5,meategg:0.05&l=cropping:12000&pop=5400000
-// r names the release (data and method). The site has one release (decision 167), so r is always 2025-fixed; older links that name
-// another release, or none, open 2025-fixed with their place and settings (pageRelease below).
+//   #z=15&p=short&o=food:1.5,meategg:0.05&l=cropping:12000&pop=5400000
+// The site has one data set (decisions 167, 168), so a generated link carries no r. A link that carries an r, whatever its value, still
+// opens the 2025 data with its place and settings, and the address is rewritten without r (pageRelease below).
 // o holds only the parameters the user changed (model units, so percentages are fractions); l and pop hold typed land and population.
 import { PARAMS, LAND_KEYS } from './params.js';
 
@@ -12,7 +12,6 @@ const pairs = s => (s ? s.split(',').map(x => x.split(':')) : []);
 
 export function encodeState(st) {
   const q = new URLSearchParams();
-  if (st.release) q.set('r', st.release);
   q.set('z', st.zone); q.set('p', st.preset);
   const o = Object.entries(st.overrides).map(([k, v]) => `${k}:${+v.toPrecision(10)}`).join(',');
   if (o) q.set('o', o);
@@ -45,13 +44,13 @@ export function inputsFor(region, st, selected) {
 
 // Decision 167: the site shows the 2025 data only (release 2025-fixed; decision 168: the visitor sees it as "2025 data", never the release label). A link naming any other release
 // (2011, 2011-fixed-3, 2011-thesis, 2025-mirror, 2025-improved, one this site does not have) or none at all opens 2025-fixed with the
-// place and settings it carries, and the address is rewritten to name 2025-fixed. The other releases stay in the repository for the papers.
+// place and settings it carries; the address is rewritten without r (decision 168: no release name in any link). The other releases stay in the repository for the papers.
 export const SITE_RELEASE = '2025-fixed';
 export const DATA_RELEASE = { 2025: SITE_RELEASE };
 export const DATA_LABEL = { [SITE_RELEASE]: '2025 data' };
 
-/** The release a link opens on the dashboard (always 2025-fixed), and whether the address must be rewritten to name it. */
+/** The release a link opens on the dashboard (always 2025-fixed), and whether the address must be rewritten (it carries an r). */
 export function pageRelease(hash) {
   const q = new URLSearchParams((hash || '').replace(/^#/, ''));
-  return { release: SITE_RELEASE, rewrite: [...q.keys()].length > 0 && q.get('r') !== SITE_RELEASE };
+  return { release: SITE_RELEASE, rewrite: q.has('r') };
 }

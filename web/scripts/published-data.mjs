@@ -57,9 +57,10 @@ export function checkData(dir) {
 }
 
 // ---- decision 168: no error or correction wording in what a visitor is served ----------------------------------------------------
-/** The wording a visitor must not see: errors, errata, corrections, the corrections record, or a release called "fixed".
+/** The wording a visitor must not see: errors, errata, corrections, the corrections record, a release called "fixed" or "mirror", a "published
+ *  version", or the year 2011 (decisions 167, 168; B162).
  *  "2025-fixed" (the release id in the address and in data paths) and toFixed (a number method) are not wording. */
-export const VISITOR_WORDING = /\berrata\b|ERRATA\.md|\bcorrect(?:ed|ion|ions|ly|s)?\b|\berrors?\b|(?<!2025-|to)\bfixed\b/i;
+export const VISITOR_WORDING = /\berrata\b|ERRATA\.md|\bcorrect(?:ed|ion|ions|ly|s)?\b|\berrors?\b|(?<!2025-|to)\bfixed\b|(?<![\d.])2011(?!\d)|\bmirror(?:s|ed)?\b|\bpublished version\b/i;
 /** Code literals in the built scripts that match the pattern but are never shown: event and message type names. */
 export const CODE_LITERALS = new Set(['error', 'messageerror']);
 /** The files a visitor is served, other than the model data (each release's model.json and regions.json) and the fonts and styles. */
@@ -87,7 +88,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const dir = path.resolve(web, process.argv.slice(2).find(a => !a.startsWith('--')) ?? 'dist/data');
   const problems = checkData(dir);
   const dist = path.dirname(dir);
-  if (fs.existsSync(path.join(dist, 'index.html'))) for (const [f, t] of checkWording(dist).hits) problems.push(`${f} shows error or correction wording: ${t}`);
+  if (fs.existsSync(path.join(dist, 'index.html'))) for (const [f, t] of checkWording(dist).hits) problems.push(`${f} shows wording a visitor must not see: ${t}`);
   if (problems.length) { console.error(`Published data check FAILED (${dir}):\n  ${problems.join('\n  ')}`); process.exit(1); }
   console.log(`Published data check: ${dir} holds only ${PUBLISHED_RELEASES.join(' and ')} plus ${SHARED_FILES.join(' and ')}`);
 }

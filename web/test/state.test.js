@@ -29,20 +29,27 @@ test('the site has one release, 2025-fixed, labelled 2025 data', () => {
   assert.deepEqual(DATA_LABEL, { '2025-fixed': '2025 data' });
 });
 
-test('an empty address and a 2025-fixed link open 2025-fixed as they are', () => {
+test('an empty address and a link with no r open 2025-fixed as they are', () => {
   assert.deepEqual(pageRelease(''), { release: '2025-fixed', rewrite: false });
   assert.deepEqual(pageRelease('#'), { release: '2025-fixed', rewrite: false });
-  assert.deepEqual(pageRelease('#r=2025-fixed&z=29&p=short'), { release: '2025-fixed', rewrite: false });
+  assert.deepEqual(pageRelease('#z=29&p=short'), { release: '2025-fixed', rewrite: false });
 });
 
-test('every other release, or no r at all, opens 2025-fixed and the address is rewritten', () => {
+test('a link with any r opens 2025-fixed and the address is rewritten without it', () => {
   for (const r of ['2011', '2011-fixed-3', '2011-thesis', '2011-corrected', '2011-fixed', '2011-improved-3', '2025-mirror', '2025-improved', '2025-store-2', '2025-land', 'unknown', '2031'])
     assert.deepEqual(pageRelease(`#r=${r}&z=1`), { release: '2025-fixed', rewrite: true }, r);
-  assert.deepEqual(pageRelease('#z=36&p=short'), { release: '2025-fixed', rewrite: true });     // a link made before releases existed
+  assert.deepEqual(pageRelease('#z=36&p=short'), { release: '2025-fixed', rewrite: false });    // a link made before releases existed
   assert.deepEqual(pageRelease('#r='), { release: '2025-fixed', rewrite: true });
 });
 
-test('old links keep their place and settings on the 2025 data, and the rewritten address names 2025-fixed', () => {
+test('a generated link carries no r, and an old link with any r is rewritten without it', () => {
+  assert.equal(encodeState({ ...DEFAULT_STATE, release: '2025-fixed' }), 'z=1&p=short');
+  assert.doesNotMatch(encodeState({ ...DEFAULT_STATE, release: '2025-fixed', zone: 15, overrides: { food: 1.5 } }), /(^|&)r=|fixed/);
+  assert.equal(pageRelease('#r=2025-fixed&z=29').rewrite, true);
+  assert.equal(pageRelease('#z=29&p=short').rewrite, false);
+});
+
+test('old links keep their place and settings on the 2025 data, and the rewritten address has no r', () => {
   const ids = Object.keys(JSON.parse(fs.readFileSync(new URL('../public/data/2025-fixed/regions.json', import.meta.url), 'utf8')).regions).map(Number);
   const cases = [
     ['#r=2011-corrected&z=15&p=long&o=food:1.5,meategg:0.05&l=cropping:12000&pop=5400000', [15, 'long', { food: 1.5, meategg: 0.05 }, { cropping: 12000 }, 5400000]],
@@ -57,7 +64,7 @@ test('old links keep their place and settings on the 2025 data, and the rewritte
   for (const [hash, want] of cases) {
     const { release } = pageRelease(hash); const st = decodeState(hash, ids, release);
     assert.deepEqual([st.zone, st.preset, st.overrides, st.land, st.population], want, hash);
-    assert.match(encodeState(st), /^r=2025-fixed&z=\d+&p=(short|long)/, hash);
+    assert.match(encodeState(st), /^z=\d+&p=(short|long)/, hash); assert.doesNotMatch(encodeState(st), /(^|&)r=|fixed/, hash);
     assert.equal(decodeState(`#${encodeState(st)}`, ids, release).zone, want[0]);
   }
   const reg = { land: { cropping: 1 }, presets: { short: { food: 1, activity: 1 } }, population: 7 };

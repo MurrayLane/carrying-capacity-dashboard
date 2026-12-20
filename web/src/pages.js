@@ -48,7 +48,7 @@ export function mountMethods(root) {
       ['Population', 'ABS estimated resident population by Statistical Area Level 2, given to the regions in proportion to residential land', '30 June 2025'],
       ['Crop yields', 'ABS Australian Agriculture data for broadacre and horticultural crops, by Statistical Area Level 2; crops the ABS no longer reports by region follow the trend of their crop group', '2022-23 to 2024-25, three-year average'],
       ['Animal product yields', 'ABS herd and flock numbers and meat produced; wool, milk and feedlot grain follow the herds and flocks. Honey, wild fish, goat and sheep milk and timber yields are the original model’s', '2020-21 to 2024-25, five-year mean'],
-      ['Meat and eggs share, red meat share, and the mix of red meats', 'FAO food balance sheet for Australia', '2021-23'],
+      ['Meat and eggs share, red meat share, and the mix of red meats', 'The original model’s defaults, moved in line with the change in the FAO food balance sheet for Australia (the FAO does not publish these shares itself)', 'FAO change to 2021-23'],
       ['Serves of each food group, and the foods within each group', 'NHMRC draft revision of the Australian Guide to Healthy Eating; ABS National Nutrition Survey (foods eaten)', 'Survey of 1995'],
       ['Liquid fuel and biofuel, today', 'Australian Petroleum Statistics: sales of petroleum products and of ethanol-blended fuel, per person', 'Year to June 2025'],
       ['Liquid fuel, long term', 'Australian Energy Statistics, Table F: fuel use by sector, with the thesis’s cut to each sector', '2023-24'],

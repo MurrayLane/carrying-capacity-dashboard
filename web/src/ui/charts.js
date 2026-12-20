@@ -67,10 +67,11 @@ export function responsive(draw) {
   return { el: box, redraw() { lastW = 0; go(); } };
 }
 
+/** A data table inside a box that scrolls sideways on a narrow screen, so the page itself never does. */
 export function table(headers, rows, caption) {
-  return h('table', { class: 'data' }, h('caption', { class: 'sr' }, caption),
+  return h('div', { class: 'scroll-x' }, h('table', { class: 'data' }, h('caption', { class: 'sr' }, caption),
     h('thead', {}, h('tr', {}, headers.map((x, i) => h('th', { scope: 'col', class: i ? 'num' : '' }, x)))),
-    h('tbody', {}, rows.map(r => h('tr', {}, r.map((c, i) => (i ? h('td', { class: 'num' }, c) : h('th', { scope: 'row' }, c)))))));
+    h('tbody', {}, rows.map(r => h('tr', {}, r.map((c, i) => (i ? h('td', { class: 'num' }, c) : h('th', { scope: 'row' }, c))))))));
 }
 /** A figure card: title, a Table toggle, a note, then the chart or its table. */
 export function figure({ title, note, chartEl, tableFn, cls = '' }) {
