@@ -25,7 +25,7 @@
     --band: #050505; --band-line: rgba(255, 255, 255, 0.12);
     --accent-wash: rgba(242, 138, 30, 0.20); --accent-line: #ffb366;
     --s1: #338ced; --s1-ink: #161614; --s2: #00a888; --s2-ink: #161614; --s3: #9887ef; --s3-ink: #161614; --s4: #d28e05; --s4-ink: #161614;
-    --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
+    --s-other: #6f6d68; --s-other-ink: #ffffff; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
     --good: #53c556; --bad: #eb6263; --under: #338ced; --over: #eb6263;
   }
 }
@@ -36,7 +36,7 @@
   --band: #050505; --band-line: rgba(255, 255, 255, 0.12);
   --accent-wash: rgba(242, 138, 30, 0.20); --accent-line: #ffb366;
   --s1: #338ced; --s1-ink: #161614; --s2: #00a888; --s2-ink: #161614; --s3: #9887ef; --s3-ink: #161614; --s4: #d28e05; --s4-ink: #161614;
-  --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
+  --s-other: #6f6d68; --s-other-ink: #ffffff; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
   --good: #53c556; --bad: #eb6263; --under: #338ced; --over: #eb6263;
 }
 
@@ -367,5 +367,13 @@ dialog.help-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
   .help:hover { background: none; }
   .answer-foot a, .answer-foot .linkbtn, .fig-h .linkbtn, .sec-head .linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
   .param-foot .linkbtn { min-height: 44px; }
+}
+/* touch and phone: every button, chip and link in the header is at least 44 by 44 px (V64 item 4) */
+@media (pointer: coarse), (max-width: 760px) {
+  .nav a, .nav .theme, .linkbtn, .chipbtn, .more-btn, .btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .nav a { padding-top: 0; padding-bottom: 0; }
+  .nav .theme { padding-top: 0; padding-bottom: 0; }
+  .explore summary, .page details summary { min-height: 44px; }
+  .page details summary { display: flex; align-items: center; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

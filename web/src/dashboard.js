@@ -3,8 +3,9 @@
 //   Row 2: scenarios and the diet row. Row 3: the six settings that move the answer most, and "More settings".
 //   Below: Why (land by use, land for food), All regions (ranked, recomputed), Explore further (scale, land by type, diet, compare regions, share).
 import { h, fmt0, fmt1, debounce } from './lib.js';
-import { PARAMS, LAND, LAND_KEYS } from './params.js';
-import { decodeState, encodeState, inputsFor, SITE_RELEASE } from './state.js';
+import { PARAMS, LAND, LAND_KEYS, MAIN, MORE } from './params.js';
+import { people, multiple, sentenceFigures } from './answer.js';
+import { decodeState, encodeState, inputsFor, moreChanged, SITE_RELEASE } from './state.js';
 import help from './data/help.json';
 import zonesUrl from './data/zones.json?url';
 import townsData from './data/towns.json';
@@ -22,8 +23,6 @@ const STATE_NAMES = { 2: 'New South Wales and ACT', 15: 'Victoria', 26: 'Queensl
 const STATE_ABBR = { 2: ['NSW', 'ACT'], 15: ['Vic'], 26: ['Qld'], 40: ['SA'], 49: ['WA'], 56: ['Tas'], 60: ['NT'] };
 const REGION_NAMES = { 'Border Rvs Maranoa-Balonne': 'Border Rivers Maranoa-Balonne' };
 // the settings on the main screen and under More settings; their names and units come from params.js, the one source for the dashboard, Methods and the CSV
-const MAIN = ['food', 'meategg', 'redmeat', 'activity', 'losses', 'resilience'];
-const MORE = ['organic', 'irrigation', 'fibre', 'fibreNat', 'fibreWool', 'fuel', 'biofuel', 'timber', 'infrastr2', 'nature2', 'recycling'];
 const MORE_KEYS = new Set(MORE);
 const ACTIVITY = ['', 'Sedentary', 'Moderate', 'High'];
 const FOODS = ['Red meat', 'White meat and eggs', 'Dairy', 'Cereals', 'Vegetables', 'Fruit', 'Legumes', 'Nuts and seeds', 'Oils', 'Sweeteners'];
@@ -33,13 +32,11 @@ const LIVE_LIMIT_MS = 400;            // a full 53-region recompute slower than 
 const eq = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 const clean = v => Number(v.toPrecision(10));
 const shown = (key, v) => Number((v * PARAMS[key].ratio).toFixed(3));
-const people = n => (n >= 1e6 ? `${fmt1(n / 1e6)} million` : fmt0(n));
 /** A setting's value with its unit, as the page shows it: thousands separators, and a space before every unit but %. */
 const nf3 = new Intl.NumberFormat('en-AU', { maximumFractionDigits: 3 });
 const withUnit = (key, v) => { const u = PARAMS[key].unit.trim(); return `${nf3.format(v)}${u === '%' || !u ? u : ` ${u}`}`; };
 /** Scroll to a part of the page and move focus there, without touching the address (the hash holds the settings). */
 const jump = (el, focusEl = el) => { if (!focusEl.hasAttribute('tabindex') && !/^(A|BUTTON|SUMMARY|INPUT|SELECT)$/.test(focusEl.tagName)) focusEl.setAttribute('tabindex', '-1'); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); focusEl.focus({ preventScroll: true }); };
-const pctText = p => (!Number.isFinite(p) ? 'more than any' : p >= 10 ? `${fmt0(p)}%` : `${fmt1(p)}%`);
 const svgIcon = (kind) => {
   const NS = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 20 20'); svg.setAttribute('aria-hidden', 'true');
   const add = (tag, a) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); svg.append(e); return e; };
@@ -256,7 +253,7 @@ export async function mountDashboard(root) {
   // ---- state ----------------------------------------------------------------------------------------------------------------------------
   const region = () => regions[st.zone];
   const currentDefaults = () => region().presets[st.preset];
-  function pickZone(id) { if (id === st.zone) { syncInputs(); return; } st.zone = id; st.land = {}; st.population = null; commit(true, 'zone'); }
+  function pickZone(id) { if (broken) return; if (id === st.zone) { syncInputs(); return; } st.zone = id; st.land = {}; st.population = null; commit(true, 'zone'); }
   function syncInputs() {
     const reg = region(), def = currentDefaults();
     picker.set(st.zone);
@@ -281,7 +278,7 @@ export async function mountDashboard(root) {
     for (const k of LAND_KEYS) { if (document.activeElement !== landInputs[k]) landInputs[k].value = fmt0(sel[k]); landInputs[k].classList.toggle('changed', k in st.land); }
     landInputs.total.value = fmt0(area);
     if (document.activeElement !== landInputs.population) landInputs.population.value = fmt0(sel.population); landInputs.population.classList.toggle('changed', st.population != null);
-    const nMore = MORE.filter(([k]) => k in st.overrides).length + Object.keys(st.land).length + (st.population != null ? 1 : 0);
+    const nMore = moreChanged(st);
     moreCount.textContent = nMore ? `${nMore} changed in More settings` : 'Farming, textiles, fuel, timber, infrastructure, nature reserve, recycling, land and population';
     const act = activeScenario();
     for (const sc of SCENARIOS) scenBtns[sc.id].setAttribute('aria-pressed', String(sc.id === act));
@@ -305,10 +302,22 @@ export async function mountDashboard(root) {
   addEventListener('popstate', resync); addEventListener('hashchange', resync);
 
   // ---- evaluation -----------------------------------------------------------------------------------------------------------------------
+  // The model file could not be loaded (V64 item 5): the tiles say so instead of "Calculating", and every control is switched off, as when the regions file fails.
+  let broken = false;
+  function modelFailed(e) {
+    console.error(e); broken = true; answerCard.classList.remove('busy');
+    ans.title.textContent = 'The figures could not be loaded';
+    ans.capV.textContent = 'Not available'; ans.capK2.textContent = ''; ans.capV.removeAttribute('title');
+    ans.pctK.textContent = 'Current population is'; ans.pctV.textContent = 'Not available'; ans.ofK.hidden = true; ans.status.hidden = true; ans.scale.hidden = true;
+    ans.sentence.textContent = 'The figures could not be loaded. Please reload the page.';
+    regSum.textContent = 'The figures could not be loaded. Please reload the page.'; regUpd.hidden = true; regCard.classList.remove('updating');
+    root.classList.add('failed');
+    root.querySelectorAll('input, select, textarea, button:not(.help)').forEach(el => { el.disabled = true; });
+  }
   async function evaluateHead() {
     const my = ++gen; const reg = region(); const sel = inputsFor(reg, st, true);
     const slow = setTimeout(() => answerCard.classList.add('busy'), 150);
-    let res; try { res = await head.evaluate([{ zone: st.zone, inputs: sel }], my); } catch (e) { clearTimeout(slow); console.error(e); ans.sentence.textContent = 'The figures could not be loaded. Please reload the page.'; return; }
+    let res; try { res = await head.evaluate([{ zone: st.zone, inputs: sel }], my); } catch (e) { clearTimeout(slow); modelFailed(e); return; }
     clearTimeout(slow); if (my !== gen || !res) return;
     answerCard.classList.remove('busy');
     last = { reg, sel, r: res[0], zone: st.zone };
@@ -337,16 +346,6 @@ export async function mountDashboard(root) {
   // The headline (decision 172): what the place could support as a multiple of its current population, then the percentage tile. "Support", not
   // "feed": the number covers food, fibre, timber and fuel. Over capacity means the capacity is below the current population, and the words
   // always say which side of it the place is on, however close (no "about", no third state at 100%).
-  function multiple(cap, pop) {
-    const ratio = cap / pop;
-    if (ratio >= 1) {
-      const t = ratio >= 10 ? fmt0(ratio) : [1, 2, 3].map(d => ratio.toFixed(d)).find(x => Number(x) > 1) || null;
-      return t ? { v: `${t} times`, rest: 'its current population' } : { v: 'All', rest: 'of its current population' };
-    }
-    if (ratio < 0.1) return { v: pctText(ratio * 100), rest: 'of its current population' };
-    const t = [1, 2, 3].map(d => ratio.toFixed(d)).find(x => Number(x) < 1);
-    return t ? { v: t, rest: 'of its current population' } : { v: 'Just under', rest: 'its current population' };
-  }
   function renderAnswer() {
     const { r, sel } = last; const cap = r.capacity, pop = sel.population; const pct = cap > 0 ? pop / cap * 100 : Infinity;
     const over = pct > 100; const name = nameOf(last.zone);
@@ -359,7 +358,7 @@ export async function mountDashboard(root) {
     ans.status.hidden = false; ans.status.replaceChildren(svgIcon(over ? 'over' : 'under'), over ? 'Over capacity' : 'Under capacity');
     const clause = sentenceClause(activeScenario(), activeDiet(st));
     if (none) ans.sentence.replaceChildren(`${name} could not support anyone from its own land`, clause ? `, ${clause}.` : '.');
-    else ans.sentence.replaceChildren(`${name} could support `, h('b', { id: 'answer-capacity', title: `${fmt0(cap)} people` }, `${people(cap)} people`), `, ${m.v === 'All' || m.v === 'Just under' ? `${m.v.toLowerCase()} ${m.rest}` : `${m.v} ${m.rest}`} of ${people(pop)}`, clause ? `, ${clause}.` : ', under these settings.');
+    else { const fig = sentenceFigures(cap, pop, m); ans.sentence.replaceChildren(`${name} could support `, h('b', { id: 'answer-capacity', title: `${fmt0(cap)} people` }, `${fig.cap} people`), `, ${m.v === 'All' || m.v === 'Just under' ? `${m.v.toLowerCase()} ${m.rest}` : `${m.v} ${m.rest}`} of ${fig.pop}`, clause ? `, ${clause}.` : ', under these settings.'); }
   }
   function renderWhy() {
     const { r } = last; const name = nameOf(last.zone);

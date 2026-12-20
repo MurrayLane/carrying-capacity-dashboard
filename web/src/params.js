@@ -48,6 +48,9 @@ export const GROUPS = [
   { id: 'pgInfrastructure', params: ['infrastr2'] },
   { id: 'pgEcosystem', params: ['nature2'] },
 ];
+// the settings on the main screen and under More settings (the dashboard's two groups)
+export const MAIN = ['food', 'meategg', 'redmeat', 'activity', 'losses', 'resilience'];
+export const MORE = ['organic', 'irrigation', 'fibre', 'fibreNat', 'fibreWool', 'fuel', 'biofuel', 'timber', 'infrastr2', 'nature2', 'recycling'];
 export const PARAM_KEYS = Object.keys(PARAMS);
 // land areas (km2) and population, with the form field names the help text is keyed by
 export const LAND = [

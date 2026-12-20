@@ -7,6 +7,7 @@ import { PARAMS } from '../src/params.js';
 import { SCENARIOS, DIETS, NO_MEAT_AT_OR_BELOW, choiceLine, dietLevelName } from '../src/scenarios.js';
 import { Evaluator } from '../src/model/evaluator.js';
 import { inputsFor } from '../src/state.js';
+import { multiple } from '../src/answer.js';
 import help from '../src/data/help.json' with { type: 'json' };
 
 const web = new URL('../', import.meta.url);
@@ -136,12 +137,8 @@ test('the headline leads with the multiple and says "support"; the words always 
   const dash = read('src/dashboard.js');
   assert.match(dash, /'Could support'/); assert.match(dash, /`Can \$\{name\} support its people\?`/);
   assert.doesNotMatch(dash, /At capacity|about its current population|could feed|feed itself|Population carrying capacity'\), ans\.capV/);
-  assert.match(read('src/layout.js'), /How many people can a region of Australia support from its own land\?/);
+  assert.match(read('src/layout.js'), /How many people could a place support from its own land\?/);
   // the multiple shown for a ratio just either side of 1 keeps its side
-  const src = dash.slice(dash.indexOf('  function multiple(cap, pop) {'), dash.indexOf('  function renderAnswer() {'));
-  const fmt0 = v => new Intl.NumberFormat('en-AU', { maximumFractionDigits: 0 }).format(v), fmt1 = v => new Intl.NumberFormat('en-AU', { maximumFractionDigits: 1 }).format(v);
-  const pctText = p => (p >= 10 ? `${fmt0(p)}%` : `${fmt1(p)}%`);
-  const multiple = new Function('fmt0', 'pctText', `${src}; return multiple;`)(fmt0, pctText);
   const show = r => { const m = multiple(r, 1); return `${m.v} ${m.rest}`; };
   assert.equal(show(1.5038), '1.5 times its current population'); assert.equal(show(1.004), '1.004 times its current population'); assert.equal(show(1.04), '1.04 times its current population');
   assert.equal(show(0.99), '0.99 of its current population'); assert.equal(show(0.6), '0.6 of its current population'); assert.equal(show(0.9999), 'Just under its current population');

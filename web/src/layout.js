@@ -20,7 +20,7 @@ export function mountChrome(current) {
   const skip = h('a', { class: 'skip', href: '#app', onclick: e => { e.preventDefault(); main.focus(); main.scrollIntoView(); } }, 'Skip to main content');
   document.body.prepend(skip);
   document.getElementById('site-header').replaceChildren(h('div', { class: 'band-in' },
-    h('a', { class: 'brand', href: 'index.html' }, h('b', {}, 'Carrying Capacity ', h('i', {}, 'Dashboard')), h('span', {}, 'How many people can a region of Australia support from its own land?')),
+    h('a', { class: 'brand', href: 'index.html' }, h('b', {}, 'Carrying Capacity ', h('i', {}, 'Dashboard')), h('span', {}, 'How many people could a place support from its own land?')),
     h('nav', { class: 'nav', 'aria-label': 'Main' }, PAGES.map(([href, text]) => h('a', { href, 'aria-current': href === current ? 'page' : null }, text)), toggle)));
   document.getElementById('site-footer').replaceChildren(
     h('p', {}, h('b', {}, 'Prototype. '), 'While every effort has been made to ensure its accuracy, the developers accept no liability for any results generated. Estimates cover land for food, textiles, timber and liquid fuel only, and say nothing about environmental impact.'),

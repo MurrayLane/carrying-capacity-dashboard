@@ -3,7 +3,7 @@
 // The site has one data set (decisions 167, 168), so a generated link carries no r. A link that carries an r, whatever its value, still
 // opens the 2025 data with its place and settings, and the address is rewritten without r (pageRelease below).
 // o holds only the parameters the user changed (model units, so percentages are fractions); l and pop hold typed land and population.
-import { PARAMS, LAND_KEYS } from './params.js';
+import { PARAMS, LAND_KEYS, MORE } from './params.js';
 
 export const DEFAULT_STATE = { release: null, zone: 1, preset: 'short', overrides: {}, land: {}, population: null };
 
@@ -34,6 +34,9 @@ export function decodeState(hash, validZones, release = null) {
   const pop = num(q.get('pop')); if (pop != null && pop >= 0) st.population = pop;
   return st;
 }
+
+/** How many of the More settings the visitor has changed: the sliders in that panel, typed land areas and a typed population. */
+export const moreChanged = st => MORE.filter(k => k in st.overrides).length + Object.keys(st.land).length + (st.population != null ? 1 : 0);
 
 /** The inputs one zone is evaluated with: its own defaults, then the user's changes. Typed land and population apply to the selected zone only. */
 export function inputsFor(region, st, selected) {

@@ -71,11 +71,11 @@ test('help text describes the 2025 data: the stale years are gone and each defau
   assert.doesNotMatch(text(help.areas.inputPopulation), /Jun 2011|NRM figures drawn/); assert.match(text(help.areas.inputPopulation), /30 June 2025/);
   assert.doesNotMatch(help.areas.inputPopulation.html, /3101\.0Jun%202011/);
   assert.match(text(help.params.pIrrigationRatio), /0\.7% = Average Australian estimate, the default for Australia, not updated: no newer figure measures the same thing/);
-  assert.match(text(help.groups.pgInfrastructure), /the default, not updated \(no newer figure measures the same thing\)/);
+  assert.match(text(help.groups.pgInfrastructure), /the Today default, not updated \(no newer figure measures the same thing\)/);
   for (const [k, v] of [['pMeateggRatio', '12%'], ['pRedmeatRatio', '57.8%'], ['pFuelTotal', '2,360 L'], ['pBiofuelRatio', '0.23%'], ['pOrganicRatio', '7%']])
     assert.match(text(help.params[k]), new RegExp(`${v.replace('.', '\\.')} = Average Australian`), k);
-  assert.match(text(help.groups.pgTimber), /0\.8 m 3  = Average Australian/); assert.match(text(help.groups.pgEcosystem), /26% = Australia as a whole, the Today default\. Each region’s default is its own measured share\. The Long term default is that share or 30%, whichever is larger\./);
-  for (const k of ['pFibreTotal', 'pFibreNaturalRatio', 'pFibreWoolRatio', 'pLossesRatio', 'pRecyclingRatio']) assert.match(text(help.params[k]), /the default, not updated/, k);
+  assert.match(text(help.groups.pgTimber), /0\.8 m³ = Average Australian/); assert.match(text(help.groups.pgEcosystem), /26% = Australia as a whole, the Today default\. Each region’s default is its own measured share\. The Long term default is that share or 30%, whichever is larger\./);
+  for (const k of ['pFibreTotal', 'pFibreNaturalRatio', 'pFibreWoolRatio', 'pLossesRatio', 'pRecyclingRatio']) assert.match(text(help.params[k]), /the Today default, not updated/, k);
   assert.match(text(help.params.pActivityLevel), /a modelling choice, not a measured figure/);
   for (const k of ['pMeateggRatio', 'pRedmeatRatio', 'pFuelTotal', 'pBiofuelRatio', 'pOrganicRatio']) assert.doesNotMatch(text(help.params[k]), /= Average Australian consumption estimate\.|= Average Australian estimate\./, k);
 });
