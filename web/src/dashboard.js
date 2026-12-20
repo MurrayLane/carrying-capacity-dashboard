@@ -351,7 +351,9 @@ export async function mountDashboard(root) {
     const over = pct > 100; const name = nameOf(last.zone);
     ans.title.textContent = `Can ${name} support its people?`;
     const none = !(cap > 0); const m = none ? { v: 'No one', rest: 'from its own land' } : pop > 0 ? multiple(cap, pop) : { v: people(cap), rest: 'people' };
-    ans.capV.textContent = m.v; ans.capK2.textContent = m.rest; ans.capV.title = `Carrying capacity: ${fmt0(cap)} people`;
+    // the first tile gives the number of people (Murray 2026-12-20: the multiple only restated the percentage tile inverted); the sentence keeps the multiple
+    const t = none ? { v: 'No one', rest: 'from its own land' } : cap >= 1e6 ? { v: fmt1(cap / 1e6), rest: 'million people' } : { v: fmt0(cap), rest: 'people' };
+    ans.capV.textContent = t.v; ans.capK2.textContent = t.rest; ans.capV.title = `Carrying capacity: ${fmt0(cap)} people`;
     // a place with no capacity: the second tile says so in words, not "No capacity of capacity"
     ans.pctK.textContent = none ? 'Carrying capacity is' : 'Current population is'; ans.ofK.hidden = none;
     ans.pctV.textContent = none ? 'None' : `${pct >= 10 ? fmt0(pct) : fmt1(pct)}%`;
