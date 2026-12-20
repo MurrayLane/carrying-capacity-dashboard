@@ -4,7 +4,7 @@ import { h, store } from './lib.js';
 
 export const REPO = 'https://github.com/MurrayLane/carrying-capacity-dashboard';
 export const THESIS = 'https://eprints.qut.edu.au/67485/';
-const PAGES = [['index.html', 'Dashboard'], ['methods.html', 'Methods'], ['about.html', 'About']];
+const PAGES = [['index.html', 'Dashboard'], ['methods.html', 'Methods']];
 
 function applyTheme(t) { if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
 const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -24,5 +24,6 @@ export function mountChrome(current) {
     h('nav', { class: 'nav', 'aria-label': 'Main' }, PAGES.map(([href, text]) => h('a', { href, 'aria-current': href === current ? 'page' : null }, text)), toggle)));
   document.getElementById('site-footer').replaceChildren(
     h('p', {}, h('b', {}, 'Prototype. '), 'While every effort has been made to ensure its accuracy, the developers accept no liability for any results generated. Estimates cover land for food, textiles, timber and liquid fuel only, and say nothing about environmental impact.'),
-    h('p', {}, 'Based on ', h('a', { href: THESIS }, 'Murray Lane\u2019s PhD thesis'), ' (QUT, 2014). Code and data are open, in ', h('a', { href: REPO }, 'the project\u2019s GitHub repository'), '. Map: ABS ASGS 2021 boundaries, CC BY 4.0.'));
+    h('p', {}, 'Built by Murray Lane. The model, data and code are open on ', h('a', { href: REPO }, 'GitHub'), '.'),
+    h('p', {}, 'Map: ABS ASGS 2021 boundaries, CC BY 4.0.'));
 }

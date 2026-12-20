@@ -110,5 +110,5 @@ test('the sources a visitor is served have no error or correction wording: page 
   for (const f of ['dashboard.js', 'pages.js', 'layout.js', 'scenarios.js', 'params.js', 'state.js', 'ui/charts.js', 'ui/picker.js', 'ui/locator.js', 'entry-dashboard.js'])
     for (const s of lits(fs.readFileSync(path.join(web, 'src', f), 'utf8'))) if (s !== "'error'") assert.doesNotMatch(s, words, `src/${f}: ${s}`);
   assert.doesNotMatch(fs.readFileSync(path.join(web, 'src', 'data', 'help.json'), 'utf8'), words);
-  for (const f of ['index.html', 'methods.html', 'about.html', 'public/changes.html', 'public/mockup.html']) assert.doesNotMatch(fs.readFileSync(path.join(web, f), 'utf8'), words, f);
+  for (const f of ['index.html', 'methods.html', 'public/about.html', 'public/changes.html', 'public/mockup.html']) assert.doesNotMatch(fs.readFileSync(path.join(web, f), 'utf8'), words, f);
 });

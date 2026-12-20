@@ -1,4 +1,4 @@
-// Text pages: methods and about.
+// Text page: methods.
 import { h } from './lib.js';
 import { PARAMS, GROUPS, LAND } from './params.js';
 import { REPO, THESIS } from './layout.js';
@@ -73,20 +73,4 @@ export function mountMethods(root) {
       'The climate variability series ends in 2024-25 and assumes the future resembles the past.',
       'Some settings are not updated because no newer figure measures the same thing; they are marked "Not updated" in the Data used table.'].map(t => h('li', {}, t)),),
     h('p', {}, 'These and other findings from reviewing the model are written up in the ', h('a', { href: `${REPO}/tree/main/analysis` }, 'analysis folder'), ' of the project\u2019s GitHub repository.')));
-}
-
-export function mountAbout(root) {
-  root.replaceChildren(page(
-    h('h1', {}, 'About'),
-    h('p', { id: 'origin' }, 'The Carrying Capacity Dashboard was originally developed by Murray Lane at the Queensland University of Technology, as part of doctoral research supervised by Les Dawes and Peter Grace. It has been rebuilt so that it can be maintained, updated and checked.'),
-    h('h2', {}, 'How to cite'),
-    h('p', {}, 'Lane, M. (2014). ', h('i', {}, 'The development of a carrying capacity assessment model for the Australian socio-environmental context'), '. PhD thesis, Queensland University of Technology. ', h('a', { href: THESIS }, THESIS)),
-    h('p', {}, 'Lane, M., Dawes, L. and Grace, P. (2014). The essential parameters of a resource-based carrying capacity assessment model: an Australian case study. ', h('i', {}, 'Ecological Modelling'), ' 272, 220-231.'),
-    h('p', {}, 'Lane, M., Dawes, L. and Grace, P. (2015). Scalar considerations in carrying capacity assessment: an Australian example. ', h('i', {}, 'Population and Environment'), ' 36(3), 356-371.'),
-    h('h2', {}, 'Open code and data'),
-    h('p', {}, 'The code is under the MIT licence. The workbook, data layers and results are under Creative Commons Attribution 4.0. Everything is in ', h('a', { href: REPO }, 'the project\u2019s GitHub repository'), ', including the data and a review of the model.'),
-    h('h2', {}, 'Questions'),
-    h('p', {}, 'Please raise them as an ', h('a', { href: `${REPO}/issues` }, 'issue on the repository'), '.'),   // no contact line (decision 172)
-    h('h2', {}, 'Acknowledgements'),
-    h('p', {}, 'The dashboard was first built at the QUT Institute for Future Environments. Data come from the Australian Bureau of Statistics, ABARES, the Food and Agriculture Organization of the United Nations, the National Health and Medical Research Council and the other sources listed under Methods.')));   // the disclaimer is in the footer of every page (V63 item 37)
 }

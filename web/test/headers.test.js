@@ -23,7 +23,7 @@ test('the policy blocks inline scripts and styles', () => {
 });
 
 test('every page carries the meta policy without frame-ancestors', () => {
-  for (const f of ['index.html', 'about.html', 'methods.html', 'public/changes.html', 'public/mockup.html']) {
+  for (const f of ['index.html', 'methods.html', 'public/about.html', 'public/changes.html', 'public/mockup.html']) {
     const html = readFileSync(new URL(f, root), 'utf8');
     const m = html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/);
     assert.ok(m, `${f} has a CSP meta tag`);

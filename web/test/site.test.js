@@ -1,6 +1,6 @@
 // The site after B159 and B161: the mock-up is the dashboard, one copy of each module, no Data switch and no 2011 marks on the main screen,
 // mockup.html and changes.html only send a visitor on, no page carries an inline script or style, and the site shows the 2025 data only
-// (decision 167): no Since 2011 page, link, panel or note, and help text, Methods and About describe the 2025 data.
+// (decision 167): no Since 2011 page, link, panel or note, and help text, and Methods describe the 2025 data.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -40,7 +40,7 @@ test('the main screen: no Data switch, no 2011 marks or their legend, the defaul
   const dash = read('src/dashboard.js');
   assert.doesNotMatch(dash, /y11|2011 level|seg\('Data'|dataSw|switchRelease|mock-banner|Open in the live dashboard/);
   assert.match(dash, /Default for this place/);
-  for (const f of ['index', 'methods', 'about']) assert.doesNotMatch(read(`${f}.html`), /mock-banner|<style|style=|<script(?![^>]*type="module" src=)/);
+  for (const f of ['index', 'methods']) assert.doesNotMatch(read(`${f}.html`), /mock-banner|<style|style=|<script(?![^>]*type="module" src=)/);
 });
 
 test('the dashboard: no 2011 data note, no link back to today\u2019s data, no Compare with 2011 panel, no 2011 text in the CSV header', () => {
@@ -61,7 +61,7 @@ test('no user-facing 2011 wording in the page code, the help text or the pages, 
     for (const s of literals(read(f))) assert.ok(!/2011|Since 2011/.test(s), `${f}: ${s}`);
   const helpText = read('src/data/help.json').replace(/href=\\"[^"\\]*\\"/g, '');
   assert.ok(!helpText.includes('2011'), 'help.json mentions 2011');
-  for (const f of ['index', 'methods', 'about']) assert.doesNotMatch(read(`${f}.html`), /2011|Since/);
+  for (const f of ['index', 'methods', 'public/about']) assert.doesNotMatch(read(`${f}.html`), /2011|Since/);
 });
 
 test('help text describes the 2025 data: the stale years are gone and each default names its source', () => {
@@ -82,12 +82,12 @@ test('help text describes the 2025 data: the stale years are gone and each defau
 
 test('no em dash in any page or source file', () => {
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(new URL(`${e.name}/`, d)) : [new URL(e.name, d)]));
-  const files = [...walk(new URL('src/', web)), ...walk(new URL('test/', web)), new URL('public/mockup.html', web), new URL('public/changes.html', web), ...['index', 'methods', 'about'].map(f => new URL(`${f}.html`, web))];
+  const files = [...walk(new URL('src/', web)), ...walk(new URL('test/', web)), new URL('public/mockup.html', web), new URL('public/changes.html', web), new URL('public/about.html', web), ...['index', 'methods'].map(f => new URL(`${f}.html`, web))];
   for (const f of files) assert.ok(!fs.readFileSync(f, 'utf8').includes(String.fromCharCode(0x2014)), `${f.pathname} has an em dash`);
 });
 
 test('Methods (decisions 166 and 167): the scale pointer names the panel, the data sentence links to the sources, and the Data used table is the 2025 data', () => {
-  const pages = read('src/pages.js'); const methods = pages.slice(pages.indexOf('export function mountMethods'), pages.indexOf('export function mountAbout'));
+  const pages = read('src/pages.js'); const methods = pages.slice(pages.indexOf('export function mountMethods'));
   assert.doesNotMatch(methods, /under Scale/);
   assert.match(methods, /The dashboard shows both figures under Explore further, The scale effect\.'/);
   assert.doesNotMatch(methods, /section 9\.4|40 million|23 million/);
@@ -104,14 +104,28 @@ test('Methods (decisions 166 and 167): the scale pointer names the panel, the da
   assert.match(methods, /The climate variability series ends in 2024-25/);
 });
 
-test('About: one sentence on the origin with no year or figure, no saved 2011 results, and no contact line', () => {
-  const pages = read('src/pages.js'); const about = pages.slice(pages.indexOf('export function mountAbout'));
-  const origin = about.match(/h\('p', \{ id: 'origin' \}, '([^']*)'\)/)[1];
-  assert.match(origin, /^The Carrying Capacity Dashboard was originally developed by Murray Lane at the Queensland University of Technology[^.]*\./);
-  assert.ok(!/\d/.test(origin), `a year or figure in the origin text: ${origin}`);
-  assert.doesNotMatch(about, /saved 2011 results|first released online|rebuilt in 2026/);
-  assert.doesNotMatch(about, /Contact|address to be supplied/);   // decision 172: no contact line of any kind
-  assert.match(about, /h\('h2', \{\}, 'Questions'\)/); assert.doesNotMatch(about, /corrections|ERRATA/);
+test('public/about.html only sends a visitor to the dashboard; the About page, its script and its menu item are gone (decision 173)', () => {
+  const html = read('public/about.html');
+  assert.doesNotMatch(html, /<script|style=|<style/i); assert.match(html, /http-equiv="refresh" content="0; url=index\.html"/); assert.match(html, /http-equiv="Content-Security-Policy"/);
+  assert.ok(!exists('about.html') && !exists('src/entry-about.js'));
+  assert.doesNotMatch(read('vite.config.js'), /about: 'about\.html'/);
+  assert.doesNotMatch(read('src/pages.js'), /mountAbout/); assert.doesNotMatch(read('src/layout.js'), /about\.html|'About'/);
+});
+
+test('purpose statement (decision 173): the exact words, with typographic quotes, above the answer', () => {
+  const dash = read('src/dashboard.js');
+  for (const t of ['How many people could a place support from its own land?', 'This dashboard lets you explore that question for Australia, its states and 53 regions, and test \\u201Cwhat if\\u201D situations: a different diet, less food waste, organic farming, a run of bad years, more or less land set aside for nature. Each answer is a limit set by land, not a forecast. Changing the settings shows which assumptions matter most.', 'More about this dashboard']) assert.ok(dash.includes(t), t);
+  assert.ok(dash.indexOf("class: 'wrap' }, purpose, h('div', { class: 'top' }") > 0);
+});
+
+const walkAll = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walkAll(new URL(`${e.name}/`, d)) : [new URL(e.name, d)]));
+test('footer (decision 173): built-by line with a GitHub link, the disclaimer kept, and no questions, contact or issues link anywhere', () => {
+  const layout = read('src/layout.js');
+  assert.match(layout, /'Built by Murray Lane\. The model, data and code are open on ', h\('a', \{ href: REPO \}, 'GitHub'\), '\.'/);
+  assert.match(layout, /accept no liability/); assert.match(read('src/pages.js'), /THESIS/);
+  const files = [...walkAll(new URL('src/', web)), ...['index', 'methods', 'public/about', 'public/changes', 'public/mockup'].map(f => new URL(`${f}.html`, web))];
+  if (exists('dist/index.html')) files.push(...walkAll(new URL('dist/', web)).filter(f => /\.(html|js)$/.test(f.pathname) && !/\/worker-/.test(f.pathname)));   // the worker bundle is the formula library, not site text
+  for (const f of files) { const t = fs.readFileSync(f, 'utf8'); assert.doesNotMatch(t, /\/issues|Questions|mailto:/, f.pathname); }
 });
 
 test('phone: the scenario and diet rows wrap instead of scrolling sideways', () => {

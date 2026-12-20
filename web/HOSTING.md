@@ -19,5 +19,4 @@ The site is static files built by `npm run build` in `web/` (output `web/dist`).
 ## After the switch
 
 * Retire the old Tomcat server at `dashboard.carryingcapacity.com.au` once the DNS points at the new host (its operator does this).
-* The About page's contact line is a placeholder for the author to fill.
 * `npm test` runs the 120-case regression against the original program, the release tests, the Since 2011 data test and the headers test on every push.

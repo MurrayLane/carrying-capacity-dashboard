@@ -92,7 +92,7 @@ test('wrong or misleading statements are gone from the pages and help (V62)', ()
   assert.match(help.groups.pgAgriculture.html, /href="https:\/\/doi\.org\/10\.1002\/jsfa\.1634"/);
   assert.match(text(help.params.pIrrigationRatio), /applied to every yield in the model, livestock products and timber included/);
   // Methods: places and regions, spare land, often not always, trade through Food amount, the sources register as it is
-  const methods = literals(pages.slice(pages.indexOf('export function mountMethods'), pages.indexOf('export function mountAbout'))).join(' ');
+  const methods = literals(pages.slice(pages.indexOf('export function mountMethods'))).join(' ');
   assert.doesNotMatch(methods, /\bzones?\b|excess land|landscape/);
   assert.match(methods, /often supports more people than the sum of its regions/); assert.match(methods, /Not always: under the Today settings the regions of Western Australia, South Australia and Tasmania/);
   assert.match(methods, /nor trade, except through the Food amount setting/);
@@ -107,7 +107,7 @@ test('wrong or misleading statements are gone from the pages and help (V62)', ()
 test('a new visitor: the thesis and the repository are introduced, Today and Long term are named as on the buttons, and no internal notes are served', () => {
   const pages = read('src/pages.js'), layout = read('src/layout.js');
   assert.match(pages, /chapter 8 of ', h\('a', \{ href: THESIS \}, 'Murray Lane\\u2019s PhD thesis'\), ' \(QUT, 2014\), which the model comes from/);
-  assert.match(layout, /'Murray Lane\\u2019s PhD thesis'\), ' \(QUT, 2014\)/); assert.match(layout, /the project\\u2019s GitHub repository/);
+  assert.match(layout, /Built by Murray Lane\. The model, data and code are open on /);   // the thesis is introduced on Methods; the footer carries the built-by line (decision 173)
   assert.match(text(help.params.pFuelTotal), /reduced sector by sector as set out in the PhD thesis the model comes from/);
   const visible = [JSON.stringify(help), ...literals(read('src/scenarios.js')), ...literals(pages)].join(' ');
   assert.doesNotMatch(visible, /default for today|Long-term default|long-term settings|short-term/i);
@@ -150,6 +150,3 @@ test('the headline leads with the multiple and says "support"; the words always 
   for (const r of [1, 1.0004, 1.004, 1.05]) assert.doesNotMatch(show(r), /^0|Just under/, `ratio ${r} is under capacity`);
 });
 
-test('About has no contact line (decision 172)', () => {
-  const pages = read('src/pages.js'); assert.doesNotMatch(pages.slice(pages.indexOf('export function mountAbout')), /Contact|address to be supplied/);
-});

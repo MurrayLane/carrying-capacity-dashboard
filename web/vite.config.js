@@ -23,6 +23,6 @@ export default defineConfig({
   plugins: [publishedData()],
   build: {
     outDir: 'dist',
-    rollupOptions: { input: { main: 'index.html', methods: 'methods.html', about: 'about.html' } },   // changes.html is a static forward in public/
+    rollupOptions: { input: { main: 'index.html', methods: 'methods.html' } },   // changes.html and about.html are static forwards in public/
   },
 });

@@ -461,7 +461,14 @@ export async function mountDashboard(root) {
     const a = h('a', { href: URL.createObjectURL(blob), download: `carrying-capacity-${name.replace(/[^A-Za-z0-9]+/g, '-')}.csv` }); document.body.append(a); a.click(); a.remove();
   }
 
+  // ---- purpose: the first sentence always shows; on a phone the rest sits under "More about this dashboard" so the answer stays on the first screen ----
+  const purpose = h('div', { class: 'purpose' },
+    h('p', { class: 'lead' }, 'How many people could a place support from its own land?'),
+    h('details', {}, h('summary', {}, 'More about this dashboard'),
+      h('p', {}, 'This dashboard lets you explore that question for Australia, its states and 53 regions, and test \u201Cwhat if\u201D situations: a different diet, less food waste, organic farming, a run of bad years, more or less land set aside for nature. Each answer is a limit set by land, not a forecast. Changing the settings shows which assumptions matter most.')));
+  { const wide = matchMedia('(min-width: 761px)'), det = purpose.querySelector('details'); const sync = () => { det.open = wide.matches; }; sync(); wide.addEventListener('change', sync); }
+
   // ---- assemble --------------------------------------------------------------------------------------------------------------------------
-  root.replaceChildren(h('div', { class: 'wrap' }, h('div', { class: 'top' }, placeCard, answerCard), scenCard, settingsCard, whySec, regSec, exploreSec), dialog);
+  root.replaceChildren(h('div', { class: 'wrap' }, purpose, h('div', { class: 'top' }, placeCard, answerCard), scenCard, settingsCard, whySec, regSec, exploreSec), dialog);
   writeUrl(false); syncInputs(); evaluateHead(); evaluateRank();
 }
