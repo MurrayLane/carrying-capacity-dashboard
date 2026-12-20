@@ -102,7 +102,7 @@ test('the wording check catches errors, corrections, errata and a "fixed" releas
     assert.ok(!visitorFiles(dir).some(f => f.endsWith('regions.json')), 'model data files are not scanned');
     for (const [f, t] of [['about.html', '<p>See the corrections record.</p>'], ['methods.html', '<a href="x/ERRATA.md">record</a>'], ['assets/pages-y.js', 'h("p",{},"Corrected method: 2025 data")'],
       ['assets/main-y.js', "h('b',{},'Errata')"], ['assets/main-z.js', 'h("p",{},"the errors found")'], ['assets/main-w.js', 'h("p",{},"the fixed method")'], ['data/releases.json', '{"label":"Corrected method"}'],
-      ['index.html', '<p>Since 2011 the figure rose.</p>'], ['about.html', '<p>The mirror release.</p>'], ['assets/main-v.js', 'h("p",{},"the published version")'], ['assets/main-u.js', 'h("p",{},"Since 2011")']]) {
+      ['index.html', '<p>Since 2011 the figure rose.</p>'], ['about.html', '<p>The mirror release.</p>'], ['assets/main-v.js', 'h("p",{},"the published version")'], ['assets/main-u.js', 'h("p",{},"Since 2011")'], ['methods.html', '<p>Kept from the original model.</p>'], ['assets/main-t.js', 'h("p",{},"the Original Model’s default")']]) {
       const before = fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), 'utf8') : null;
       put(f, t); assert.equal(checkWording(dir).hits.length, 1, `${f}: ${t}`);
       if (before == null) fs.rmSync(path.join(dir, f)); else put(f, before);

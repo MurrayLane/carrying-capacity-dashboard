@@ -67,13 +67,13 @@ test('help text describes the 2025 data: the stale years are gone and each defau
   assert.doesNotMatch(text(help.groups.pgFood), /2006-2010/); assert.match(text(help.groups.pgFood), /2022-23 to 2024-25/);
   assert.doesNotMatch(text(help.areas.inputPopulation), /Jun 2011|NRM figures drawn/); assert.match(text(help.areas.inputPopulation), /30 June 2025/);
   assert.doesNotMatch(help.areas.inputPopulation.html, /3101\.0Jun%202011/);
-  assert.match(text(help.params.pIrrigationRatio), /0\.7% = Average Australian estimate, the default for Australia, kept from the original model/);
-  assert.match(text(help.groups.pgInfrastructure), /kept from the original model/);
+  assert.match(text(help.params.pIrrigationRatio), /0\.7% = Average Australian estimate, the default for Australia, not updated: no newer figure measures the same thing/);
+  assert.match(text(help.groups.pgInfrastructure), /the default, not updated \(no newer figure measures the same thing\)/);
   for (const [k, v] of [['pMeateggRatio', '12%'], ['pRedmeatRatio', '57.8%'], ['pFuelTotal', '2360 L'], ['pBiofuelRatio', '0.23%'], ['pOrganicRatio', '7%']])
     assert.match(text(help.params[k]), new RegExp(`${v.replace('.', '\\.')} = Average Australian`), k);
   assert.match(text(help.groups.pgTimber), /0\.8 m 3  = Average Australian/); assert.match(text(help.groups.pgEcosystem), /26% = Estimate for the whole of Australia/);
-  for (const k of ['pFibreTotal', 'pFibreNaturalRatio', 'pFibreWoolRatio', 'pLossesRatio', 'pRecyclingRatio']) assert.match(text(help.params[k]), /kept from the original model/, k);
-  assert.match(text(help.params.pActivityLevel), /kept from the original model/);
+  for (const k of ['pFibreTotal', 'pFibreNaturalRatio', 'pFibreWoolRatio', 'pLossesRatio', 'pRecyclingRatio']) assert.match(text(help.params[k]), /the default, not updated/, k);
+  assert.match(text(help.params.pActivityLevel), /a modelling choice, not a measured figure/);
   for (const k of ['pMeateggRatio', 'pRedmeatRatio', 'pFuelTotal', 'pBiofuelRatio', 'pOrganicRatio']) assert.doesNotMatch(text(help.params[k]), /= Average Australian consumption estimate\.|= Average Australian estimate\./, k);
 });
 
@@ -96,7 +96,7 @@ test('Methods (decisions 166 and 167): the scale pointer names the panel, the da
   assert.doesNotMatch(methods, /carried over unchanged from the 2011 page|describes the 2011 data|2011 data set|ends in 2010|five-year ABS averages/);
   assert.match(methods, /\['Input', 'Source', 'Years'\]/);
   for (const row of [/\['Cropping and pasture land', [^\]]*'2020-21'\]/, /\['Population', [^\]]*'30 June 2025'\]/, /\['Crop yields', [^\]]*'2022-23 to 2024-25, three-year average'\]/,
-    /\['Animal product yields', [^\]]*'2020-21 to 2024-25, five-year mean'\]/, /\['Climate variability', [^\]]*'1861 to 2024-25'\]/, /\['Kept from the original model', /]) assert.match(methods, row);
+    /\['Animal product yields', [^\]]*'2020-21 to 2024-25, five-year mean'\]/, /\['Climate variability', [^\]]*'1861 to 2024-25'\]/, /\['Activity level \(sedentary\)', 'A modelling choice, not a measured figure', 'Not applicable'\]/, /\['Irrigated share of farmland \(0\.7%\) and its 55% yield uplift', /]) assert.match(methods, row);
   assert.match(methods, /The climate variability series ends in 2024-25/);
 });
 
