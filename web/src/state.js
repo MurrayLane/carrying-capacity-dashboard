@@ -28,7 +28,7 @@ export function decodeState(hash, validZones, release = null) {
   if (q.get('p') === 'long') st.preset = 'long';
   for (const [k, v] of pairs(q.get('o'))) {
     const p = PARAMS[k]; const x = num(v);
-    if (p && x != null) st.overrides[k] = Math.min(Math.max(x, p.min / p.ratio), p.max / p.ratio);
+    if (p && x != null) st.overrides[k] = Math.min(Math.max(k === 'activity' ? Math.round(x) : x, p.min / p.ratio), p.max / p.ratio);   // the model reads whole activity levels only (B164)
   }
   for (const [k, v] of pairs(q.get('l'))) { const x = num(v); if (LAND_KEYS.includes(k) && x != null && x >= 0) st.land[k] = x; }
   const pop = num(q.get('pop')); if (pop != null && pop >= 0) st.population = pop;
@@ -42,12 +42,12 @@ export function inputsFor(region, st, selected) {
   return inputs;
 }
 
-// Decision 167: the site shows the 2025 data only (release 2025-fixed; decision 168: the visitor sees it as "2025 data", never the release label). A link naming any other release
+// Decision 167: the site shows the 2025 data only (release 2025-fixed). The visitor never sees a data label (decision 171, B164: no wording that
+// assumes or implies other data sets), and the dashboard has no way to load another release. A link naming any other release
 // (2011, 2011-fixed-3, 2011-thesis, 2025-mirror, 2025-improved, one this site does not have) or none at all opens 2025-fixed with the
 // place and settings it carries; the address is rewritten without r (decision 168: no release name in any link). The other releases stay in the repository for the papers.
 export const SITE_RELEASE = '2025-fixed';
 export const DATA_RELEASE = { 2025: SITE_RELEASE };
-export const DATA_LABEL = { [SITE_RELEASE]: '2025 data' };
 
 /** The release a link opens on the dashboard (always 2025-fixed), and whether the address must be rewritten (it carries an r). */
 export function pageRelease(hash) {

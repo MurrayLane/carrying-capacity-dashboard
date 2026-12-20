@@ -1,6 +1,7 @@
 /* The site's one stylesheet (the B157 design, promoted to every page by B159).
-   Identity of the original site: a dark header band, bold condensed headings (Oswald 600, self-hosted), one orange used for the accent and the answer tiles.
-   Chart colours: the validated categorical slots without the orange (blue, aqua, violet, yellow, then grey), so orange always means "your choice". */
+   Identity: a dark header band, bold condensed headings (Oswald 600, self-hosted), one orange for the answer tiles, the chosen place and the sliders.
+   A pressed chip is dark ink, not orange, so the answer stands apart from the controls (V63 item 32).
+   Chart colours: the validated categorical slots without the orange (blue, aqua, violet, yellow, then grey); All regions: blue under capacity, red over. */
 @import '@fontsource/oswald/latin-600.css';
 
 :root {
@@ -11,7 +12,7 @@
   --accent: #f28a1e; --on-accent: #161614; --accent-wash: rgba(242, 138, 30, 0.16); --accent-line: #b85d00;
   --s1: #2370cd; --s1-ink: #ffffff; --s2: #00b894; --s2-ink: #161614; --s3: #6a4ce2; --s3-ink: #ffffff; --s4: #f2a600; --s4-ink: #161614;
   --s-other: #a3a19a; --s-other-ink: #161614; --rank: #a9a69e; --map-tint: #f8cf9f; --map-land: #dcdad3; --map-line: #ffffff; --map-state: #8d8a82;
-  --good: #0a7d1e; --bad: #c42f30;
+  --good: #0a7d1e; --bad: #c42f30; --under: #2370cd; --over: #c42f30;
   --radius: 10px; --gutter: 16px;
   --display: 'Oswald', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif;
   --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -25,7 +26,7 @@
     --accent-wash: rgba(242, 138, 30, 0.20); --accent-line: #ffb366;
     --s1: #338ced; --s1-ink: #161614; --s2: #00a888; --s2-ink: #161614; --s3: #9887ef; --s3-ink: #161614; --s4: #d28e05; --s4-ink: #161614;
     --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
-    --good: #53c556; --bad: #eb6263;
+    --good: #53c556; --bad: #eb6263; --under: #338ced; --over: #eb6263;
   }
 }
 :root[data-theme="dark"] {
@@ -36,7 +37,7 @@
   --accent-wash: rgba(242, 138, 30, 0.20); --accent-line: #ffb366;
   --s1: #338ced; --s1-ink: #161614; --s2: #00a888; --s2-ink: #161614; --s3: #9887ef; --s3-ink: #161614; --s4: #d28e05; --s4-ink: #161614;
   --s-other: #6f6d68; --s-other-ink: #f0efec; --rank: #5d5b57; --map-tint: #7a5531; --map-land: #3a3936; --map-line: #1a1a19; --map-state: #8a877f;
-  --good: #53c556; --bad: #eb6263;
+  --good: #53c556; --bad: #eb6263; --under: #338ced; --over: #eb6263;
 }
 
 * { box-sizing: border-box; }
@@ -50,6 +51,9 @@ h2 { font-size: 1.35rem; text-transform: uppercase; }
 p { margin: 0 0 0.5rem; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; border-radius: 4px; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; padding: 10px 14px; }
+.skip:focus { top: 8px; }
+main:focus { outline: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
 
@@ -135,6 +139,7 @@ button, input, select { font: inherit; color: inherit; }
 .tile .s .ok { fill: #0a7d1e; } .tile .s .no { fill: #c42f30; }
 .sentence { font-size: 1.02rem; margin: 0; }
 .sentence b { font-weight: 700; }
+.scale-line { margin: 0; font-size: 0.88rem; }
 .answer-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; font-size: 0.84rem; color: var(--ink-2); margin-top: auto; }
 .busy .tile, .busy .sentence { opacity: 0.6; }
 
@@ -145,15 +150,17 @@ button, input, select { font: inherit; color: inherit; }
 .scen-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 0; }
 .chipbtn { position: relative; border: 1px solid var(--axis); background: var(--surface); border-radius: 999px; padding: 5px 13px; cursor: pointer; white-space: nowrap; font-size: 0.9rem; }
 .chipbtn:hover { background: var(--accent-wash); }
-.chipbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+.chipbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 650; }
 .chipbtn[aria-pressed="true"]::before { content: "\2713\00a0"; }
 .chipbtn.reset { border-style: dashed; }
+.scen-desc { margin: 2px 0 0; font-size: 0.86rem; color: var(--ink-2); }
 .custom-tag { font-size: 0.85rem; font-weight: 650; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--accent-line); box-shadow: inset 0 0 0 1px var(--accent-line); }
 [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 7px); transform: translateX(-50%); z-index: 40; width: max-content; max-width: 300px; white-space: normal; background: var(--ink); color: var(--page); font-size: 0.8rem; font-weight: 400; line-height: 1.3; padding: 5px 9px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity 0.12s; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transition-delay: 0.25s; }
-@media (hover: none) { [data-tip]::after { display: none; } }
+@media (hover: none) { [data-tip]::after { display: none; } }   /* touch: no sticky tips; the chip labels and the line under them say what each does */
 .scen-row[aria-label="Scenarios"] [data-tip]::after { top: auto; bottom: calc(100% + 7px); }   /* above, so a tip never covers the Diet row */
-[data-tip].tip-off::after { opacity: 0 !important; transition: none; }                      /* clicked: the tip has done its job until the pointer leaves */   /* touch: no sticky hover tips; the chip labels already say what they do */
+[data-tip].tip-off::after { opacity: 0 !important; transition: none; }   /* clicked: the tip has done its job until the pointer leaves */
+.scen:hover [data-tip]:focus-visible:not(:hover)::after { opacity: 0; }   /* one tip at a time: the hovered chip's, not also the focused one's */
 
 /* ---- row 3: settings ---- */
 .settings { margin-top: 12px; padding: 10px 16px 12px; }
@@ -165,7 +172,6 @@ button, input, select { font: inherit; color: inherit; }
 .seg button + button { border-left: 1px solid var(--axis); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 650; }
 .seg button:hover:not([aria-pressed="true"]) { background: var(--accent-wash); }
-.version-label { font-size: 0.8rem; color: var(--muted); }
 .marks-key { margin-left: auto; display: flex; gap: 12px; font-size: 0.78rem; color: var(--ink-2); align-items: center; }
 .mk { display: inline-block; width: 3px; height: 11px; vertical-align: -1px; margin-right: 4px; border-radius: 1px; }
 .mk.def { background: var(--ink); }
@@ -178,6 +184,8 @@ button, input, select { font: inherit; color: inherit; }
 .param-num { margin-left: auto; display: flex; align-items: center; gap: 3px; flex: none; }
 .param-num input { width: 5.2rem; text-align: right; font-variant-numeric: tabular-nums; padding: 2px 6px; border: 1px solid var(--axis); border-radius: 6px; background: var(--field); font-size: 0.9rem; }
 .param-num .u { color: var(--ink-2); font-size: 0.8rem; min-width: 1.4rem; }
+.param.inert input[type="range"], .param.inert .param-num { opacity: 0.45; }
+.param.inert .param-foot { font-style: italic; }
 .param.changed .param-num input { border-color: var(--accent-line); box-shadow: inset 0 0 0 1px var(--accent-line); }
 .param input[type="range"] { width: 100%; margin: 2px 0 0; height: 22px; display: block; -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
 .param input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--axis); }
@@ -227,6 +235,7 @@ button, input, select { font: inherit; color: inherit; }
 .chart .ref { stroke: var(--ink); stroke-width: 1.5; }
 .chart .hit { fill: transparent; }
 .chart .row:hover .hit, .chart .row:focus-visible .hit { fill: var(--accent-wash); }
+.chart .row:focus-visible .hit, .chart .row:focus-visible .seg { stroke: var(--ink); stroke-width: 2px; }                   /* a clear focus mark, well over 3:1 against the card */
 .chart .row { cursor: default; outline: none; }
 .chart .row.pick { cursor: pointer; }
 .legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 16px; font-size: 0.86rem; }
@@ -234,6 +243,9 @@ button, input, select { font: inherit; color: inherit; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .legend span { color: var(--ink-2); }
 .legend b { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 650; }
+.legend-row .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; }                       /* left to right in the order of the bar */
+.legend-row .legend b { margin-left: 4px; }
+.regions > .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; }
 .tt { position: fixed; z-index: 60; background: var(--surface); color: var(--ink); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 9px; font-size: 0.82rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none; max-width: 300px; }
 .tt b { font-variant-numeric: tabular-nums; }
 table.data { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
@@ -275,6 +287,9 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .page details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .page .help-html h3 { margin: 12px 0 3px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
 .page table.data { margin: 8px 0 16px; }
+.page .toc { border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px 4px; margin: 16px 0; max-width: 78ch; }
+.page .toc h2 { margin: 0 0 4px; font-size: 1rem; }
+.page .toc ul { margin: 0; }
 .callout { border-left: 3px solid var(--accent); background: var(--accent-wash); padding: 10px 14px; border-radius: 6px; margin: 12px 0; max-width: 78ch; }
 .scope-note { color: var(--ink-2); font-size: 0.86rem; }
 .err { color: var(--bad); }
@@ -338,5 +353,13 @@ dialog.help-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 @media (max-width: 420px) {
   .nav a { padding: 3px 4px; font-size: 0.78rem; }
   .nav .theme { padding: 2px 5px; font-size: 0.72rem; margin-left: 0; }
+}
+/* touch: the small controls get a hit area of at least 44 px without changing how they look */
+@media (pointer: coarse) {
+  .help { position: relative; width: 44px; height: 44px; margin: -12px; border: 0; background: none; }
+  .help::before { content: ""; position: absolute; inset: 12px; border: 1px solid var(--axis); border-radius: 50%; }
+  .help:hover { background: none; }
+  .answer-foot a, .answer-foot .linkbtn, .fig-h .linkbtn, .sec-head .linkbtn { display: inline-flex; align-items: center; min-height: 44px; }
+  .param-foot .linkbtn { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -47,7 +47,10 @@ test('the dashboard: no 2011 data note, no link back to today\u2019s data, no Co
   const dash = read('src/dashboard.js');
   assert.doesNotMatch(dash, /'2011 data'|today\\u2019s data|today-link|data-note|dataNote|Compare with 2011|explore-2011|changes\.html|Open Since 2011/);
   assert.doesNotMatch(dash, /startsWith\('2011'\)|2006 to 2010/);
-  assert.match(dash, /\[`# Data: \$\{DATA_LABEL\[releaseId\]\}`\]/); assert.doesNotMatch(dash, /# Version|release\.label/);   // decision 168: the display label, not the release label
+  // decision 171 (B164): no data label in the CSV header; it points to Methods, Data used for the sources and years
+  assert.doesNotMatch(dash, /# Data:|# Version|release\.label|DATA_LABEL/);
+  assert.match(dash, /# Sources and years of each input: Methods, Data used \(\$\{methods\}\)/); assert.match(dash, /methods\.html#data-used/);
+  assert.match(dash, /\['defaults', st\.preset === 'long' \? 'Long term' : 'Today', ''\]/); assert.doesNotMatch(dash, /\['preset', st\.preset/);
 });
 
 /** The string literals of a source file, comments removed (a line comment starts after white space, so URLs in strings are kept). */
@@ -69,9 +72,9 @@ test('help text describes the 2025 data: the stale years are gone and each defau
   assert.doesNotMatch(help.areas.inputPopulation.html, /3101\.0Jun%202011/);
   assert.match(text(help.params.pIrrigationRatio), /0\.7% = Average Australian estimate, the default for Australia, not updated: no newer figure measures the same thing/);
   assert.match(text(help.groups.pgInfrastructure), /the default, not updated \(no newer figure measures the same thing\)/);
-  for (const [k, v] of [['pMeateggRatio', '12%'], ['pRedmeatRatio', '57.8%'], ['pFuelTotal', '2360 L'], ['pBiofuelRatio', '0.23%'], ['pOrganicRatio', '7%']])
+  for (const [k, v] of [['pMeateggRatio', '12%'], ['pRedmeatRatio', '57.8%'], ['pFuelTotal', '2,360 L'], ['pBiofuelRatio', '0.23%'], ['pOrganicRatio', '7%']])
     assert.match(text(help.params[k]), new RegExp(`${v.replace('.', '\\.')} = Average Australian`), k);
-  assert.match(text(help.groups.pgTimber), /0\.8 m 3  = Average Australian/); assert.match(text(help.groups.pgEcosystem), /26% = Estimate for the whole of Australia/);
+  assert.match(text(help.groups.pgTimber), /0\.8 m 3  = Average Australian/); assert.match(text(help.groups.pgEcosystem), /26% = Australia as a whole, the Today default\. Each region’s default is its own measured share\. The Long term default is that share or 30%, whichever is larger\./);
   for (const k of ['pFibreTotal', 'pFibreNaturalRatio', 'pFibreWoolRatio', 'pLossesRatio', 'pRecyclingRatio']) assert.match(text(help.params[k]), /the default, not updated/, k);
   assert.match(text(help.params.pActivityLevel), /a modelling choice, not a measured figure/);
   for (const k of ['pMeateggRatio', 'pRedmeatRatio', 'pFuelTotal', 'pBiofuelRatio', 'pOrganicRatio']) assert.doesNotMatch(text(help.params[k]), /= Average Australian consumption estimate\.|= Average Australian estimate\./, k);
@@ -89,24 +92,25 @@ test('Methods (decisions 166 and 167): the scale pointer names the panel, the da
   assert.match(methods, /The dashboard shows both figures under Explore further, The scale effect\.'/);
   assert.doesNotMatch(methods, /section 9\.4|40 million|23 million/);
   assert.match(read('src/dashboard.js'), /det\('The scale effect'/);
-  assert.match(methods, /'The dashboard uses the 2025 data\. The Data used table below gives the source and years of each input, and the ', h\('a', \{ href: SOURCES_2025 \}, 'sources register'\)/);
+  assert.doesNotMatch(methods, /2025 data/);
+  assert.match(methods, /'Each input uses the most recent data available; the ', h\('a', \{ href: '#data-used' \}, 'Data used'\), ' table gives the source and years of each\. The ', h\('a', \{ href: SOURCES_2025 \}, 'sources register'\)/);
   assert.match(pages, /export const SOURCES_2025 = `\$\{REPO\}\/blob\/main\/qa\/sources_register\.csv`;/);
   assert.match(read('src/layout.js'), /export const REPO = 'https:\/\/github\.com\/MurrayLane\/carrying-capacity-dashboard';/);
   assert.ok(fs.existsSync(new URL('../qa/sources_register.csv', web)), 'the linked file is in the repository');
   assert.doesNotMatch(methods, /carried over unchanged from the 2011 page|describes the 2011 data|2011 data set|ends in 2010|five-year ABS averages/);
   assert.match(methods, /\['Input', 'Source', 'Years'\]/);
   for (const row of [/\['Cropping and pasture land', [^\]]*'2020-21'\]/, /\['Population', [^\]]*'30 June 2025'\]/, /\['Crop yields', [^\]]*'2022-23 to 2024-25, three-year average'\]/,
-    /\['Animal product yields', [^\]]*'2020-21 to 2024-25, five-year mean'\]/, /\['Climate variability', [^\]]*'1861 to 2024-25'\]/, /\['Activity level \(sedentary\)', 'A modelling choice, not a measured figure', 'Not applicable'\]/, /\['Irrigated share of farmland \(0\.7%\) and its 55% yield uplift', /]) assert.match(methods, row);
+    /\['Animal product yields', [^\]]*'2020-21 to 2024-25, five-year mean'\]/, /\['Climate variability', [^\]]*'1861 to 2024-25'\]/, /\['Activity level \(sedentary\)', 'A modelling choice, not a measured figure', 'Not applicable'\]/, /\['Irrigated share of farm land \(0\.7%\) and its 55% yield uplift', /]) assert.match(methods, row);
   assert.match(methods, /The climate variability series ends in 2024-25/);
 });
 
-test('About: one sentence on the origin with no year or figure, no saved 2011 results, and the contact placeholder', () => {
+test('About: one sentence on the origin with no year or figure, no saved 2011 results, and no contact line', () => {
   const pages = read('src/pages.js'); const about = pages.slice(pages.indexOf('export function mountAbout'));
   const origin = about.match(/h\('p', \{ id: 'origin' \}, '([^']*)'\)/)[1];
   assert.match(origin, /^The Carrying Capacity Dashboard was originally developed by Murray Lane at the Queensland University of Technology[^.]*\./);
   assert.ok(!/\d/.test(origin), `a year or figure in the origin text: ${origin}`);
   assert.doesNotMatch(about, /saved 2011 results|first released online|rebuilt in 2026/);
-  assert.match(about, /Contact: \[address to be supplied by the author\]/);
+  assert.doesNotMatch(about, /Contact|address to be supplied/);   // decision 172: no contact line of any kind
   assert.match(about, /h\('h2', \{\}, 'Questions'\)/); assert.doesNotMatch(about, /corrections|ERRATA/);
 });
 

@@ -1,42 +1,38 @@
 // The data the published site carries (decision 166, item 6; decision 167): only the release the interface reaches, 2025-fixed
-// (DATA_RELEASE in src/state.js), and the shared file the pages load (releases.json). since_2011.json, which build:data still writes
-// to public/data for the library test, is not published.
-// Decision 168: a visitor never sees errors, corrections, errata or the release label ("Corrected method: ..."), so the published
-// releases.json lists only each release's id and its display label (DATA_LABEL), and each published regions.json carries the display
-// label too, without its layer name or source list; checkWording() fails the build if the pages, scripts or shared JSON a visitor is served use that wording.
+// (DATA_RELEASE in src/state.js). since_2011.json and releases.json, which build:data still writes to public/data for the tests and the
+// analysis scripts, are not published: the dashboard loads 2025-fixed directly and has no list of releases to choose from (B164, decision 171:
+// no wording or code that implies other data sets).
+// Decision 168: a visitor never sees errors, corrections, errata or a release label, so each published regions.json is served without its
+// label, layer name or source list; checkWording() fails the build if the pages, scripts or shared JSON a visitor is served use that wording.
 // public/data keeps every release, for the local tests; the build prunes its copy in dist/data (the Vite plugin in vite.config.js calls
 // pruneData), and `npm run build` then runs this file with --check, which fails the build if any other release folder or file is there.
 //   node scripts/published-data.mjs --check [dist/data]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DATA_RELEASE, DATA_LABEL } from '../src/state.js';
+import { DATA_RELEASE } from '../src/state.js';
 
 export const PUBLISHED_RELEASES = Object.values(DATA_RELEASE).sort();
-export const SHARED_FILES = ['releases.json'];
+export const SHARED_FILES = [];
 export const RELEASE_FILES = ['model.json', 'regions.json'];
 
-/** Remove every release folder and file the interface cannot reach, and list only the published releases in releases.json. */
+/** Remove every release folder and file the interface cannot reach (releases.json included), and strip the label, layer and sources from regions.json. */
 export function pruneData(dir) {
   const removed = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const keep = e.isDirectory() ? PUBLISHED_RELEASES.includes(e.name) : SHARED_FILES.includes(e.name);
     if (!keep) { fs.rmSync(path.join(dir, e.name), { recursive: true, force: true }); removed.push(e.name); }
   }
-  const file = path.join(dir, 'releases.json'); const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const releases = manifest.releases.filter(r => PUBLISHED_RELEASES.includes(r.id));
-  if (!PUBLISHED_RELEASES.includes(manifest.default)) throw new Error(`releases.json: the default release ${manifest.default} is not one the site publishes`);
-  fs.writeFileSync(file, JSON.stringify({ default: manifest.default, releases: releases.map(r => ({ id: r.id, label: DATA_LABEL[r.id] })) }));
   for (const id of PUBLISHED_RELEASES) {
     const f = path.join(dir, id, 'regions.json'); if (!fs.existsSync(f)) continue;
     const data = JSON.parse(fs.readFileSync(f, 'utf8'));
-    // the display label in place of the release label; the layer name and the list of source files (paths of other releases) are not served
-    if ('label' in data || 'layer' in data || 'source' in data) { data.label = DATA_LABEL[id]; delete data.layer; delete data.source; fs.writeFileSync(f, JSON.stringify(data)); }
+    // no label of any kind, and not the layer name or the list of source files (paths of other releases)
+    if ('label' in data || 'layer' in data || 'source' in data) { delete data.label; delete data.layer; delete data.source; fs.writeFileSync(f, JSON.stringify(data)); }
   }
-  return { removed, kept: releases.map(r => r.id) };
+  return { removed, kept: PUBLISHED_RELEASES.filter(id => fs.existsSync(path.join(dir, id))) };
 }
 
-/** What is wrong with a published data folder: an unreachable release or stray file, a missing file, or releases.json listing another release. */
+/** What is wrong with a published data folder: an unreachable release, a stray file (releases.json included), or a missing file. */
 export function checkData(dir) {
   const problems = [];
   if (!fs.existsSync(dir)) return [`${dir} does not exist`];
@@ -46,21 +42,16 @@ export function checkData(dir) {
   }
   for (const id of PUBLISHED_RELEASES) for (const f of RELEASE_FILES) if (!fs.existsSync(path.join(dir, id, f))) problems.push(`${id}/${f} is missing`);
   for (const f of SHARED_FILES) if (!fs.existsSync(path.join(dir, f))) problems.push(`${f} is missing`);
-  if (fs.existsSync(path.join(dir, 'releases.json'))) {
-    const m = JSON.parse(fs.readFileSync(path.join(dir, 'releases.json'), 'utf8'));
-    const ids = m.releases.map(r => r.id).sort();
-    if (JSON.stringify(ids) !== JSON.stringify(PUBLISHED_RELEASES)) problems.push(`releases.json lists ${ids.join(', ')}`);
-    if (!PUBLISHED_RELEASES.includes(m.default)) problems.push(`releases.json: default ${m.default}`);
-    for (const r of m.releases) if (JSON.stringify(Object.keys(r)) !== '["id","label"]' || r.label !== DATA_LABEL[r.id]) problems.push(`releases.json: ${r.id} carries more than its id and display label`);
-  }
   return problems;
 }
 
 // ---- decision 168: no error or correction wording in what a visitor is served ----------------------------------------------------
 /** The wording a visitor must not see: errors, errata, corrections, the corrections record, a release called "fixed" or "mirror", a "published
- *  version", the year 2011, or the "original model" (decisions 167, 168, 170; B162, B163).
- *  "2025-fixed" (the release id in the address and in data paths) and toFixed (a number method) are not wording. */
-export const VISITOR_WORDING = /\berrata\b|ERRATA\.md|\bcorrect(?:ed|ion|ions|ly|s)?\b|\berrors?\b|(?<!2025-|to)\bfixed\b|(?<![\d.])2011(?!\d)|\bmirror(?:s|ed)?\b|\bpublished version\b|\boriginal model\b/i;
+ *  version", the year 2011, or the "original model" (decisions 167, 168, 170; B162, B163); and, by decision 171 (B164), wording that assumes or
+ *  implies other data sets or versions: "2025 data", "release" or "version".
+ *  "2025-fixed" (the release id in the address and in data paths) and toFixed (a number method) are not wording; neither is code inside ${...}
+ *  in a template literal (jsLiterals drops it). */
+export const VISITOR_WORDING = /\berrata\b|ERRATA\.md|\bcorrect(?:ed|ion|ions|ly|s)?\b|\berrors?\b|(?<!2025-|to)\bfixed\b|(?<![\d.])2011(?!\d)|\bmirror(?:s|ed)?\b|\bpublished version\b|\boriginal model\b|\b2025 data\b|\breleases?\b|\bversions?\b/i;
 /** Code literals in the built scripts that match the pattern but are never shown: event and message type names. */
 export const CODE_LITERALS = new Set(['error', 'messageerror']);
 /** The files a visitor is served, other than the model data (each release's model.json and regions.json) and the fonts and styles. */
@@ -70,7 +61,7 @@ export function visitorFiles(distDir) {
   walk(distDir);
   return out.filter(f => /\.(html|js|json)$/.test(f) && !(path.relative(distDir, f).startsWith('data' + path.sep) && /(model|regions)\.json$/.test(f))).sort();
 }
-const jsLiterals = src => src.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? [];
+const jsLiterals = src => (src.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? []).map(s => (s[0] === '`' ? s.replace(/\$\{[^{}]*\}/g, '') : s));
 /** Every visitor-facing use of that wording in the built site: [file, text]. In a script only string literals count (not identifiers such as
  *  console.error or onerror); a library bundled whole is listed in `libraries` and reported separately, not failed. */
 export function checkWording(distDir, { libraries = [/^assets\/worker-[\w-]+\.js$/] } = {}) {
@@ -90,5 +81,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const dist = path.dirname(dir);
   if (fs.existsSync(path.join(dist, 'index.html'))) for (const [f, t] of checkWording(dist).hits) problems.push(`${f} shows wording a visitor must not see: ${t}`);
   if (problems.length) { console.error(`Published data check FAILED (${dir}):\n  ${problems.join('\n  ')}`); process.exit(1); }
-  console.log(`Published data check: ${dir} holds only ${PUBLISHED_RELEASES.join(' and ')} plus ${SHARED_FILES.join(' and ')}`);
+  console.log(`Published data check: ${dir} holds only ${PUBLISHED_RELEASES.join(' and ')}${SHARED_FILES.length ? ` plus ${SHARED_FILES.join(' and ')}` : ''}`);
 }

@@ -31,7 +31,7 @@ test('the rows, in order: Today, Long term, Healthier lives, Drought year (Reset
 
 test('every diet value is one the site already names: the meat and eggs help text and the named marks of its slider', () => {
   const text = help.params.pMeateggRatio.replace(/<[^>]+>/g, ' ');
-  assert.match(text, /7\.5% = Recommended healthy level including meat, eggs and dairy/);
+  assert.match(text, /7\.5% = The meat and eggs of the recommended healthy diet \(which also includes dairy\)/);
   assert.match(text, /2\.5% = Vegetarian diet with no meat but including eggs and dairy/);
   assert.match(text, /0% = Vegan diet with no meat, eggs or dairy/);
   const marks = Object.fromEntries(PARAMS.meategg.rules.map(([v, l]) => [l, v / 100]));
@@ -102,7 +102,7 @@ test('the sentence clause: Healthier lives with its own diet in one clause, with
   assert.equal(sentenceClause('today', 'current'), '');
   assert.equal(sentenceClause('today', 'guidelines'), 'on a diet that follows the dietary guidelines');
   assert.equal(sentenceClause('custom', 'custom'), '');
-  assert.equal(sentenceClause('long', 'vegan'), 'on the long-term settings, a frugal way of life planned for the worst year in 100, on a vegan diet');
+  assert.equal(sentenceClause('long', 'vegan'), 'on the Long term settings, planned for the worst harvest in 100 years, on a vegan diet');
   for (const s of SCENARIOS) for (const d of DIETS) assert.ok(!sentenceClause(s.id, d.id).includes(String.fromCharCode(0x2014)));
 });
 

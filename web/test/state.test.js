@@ -20,13 +20,20 @@ test('unknown zones fall back to Australia', () => {
 });
 
 // ---- B161: the site shows the 2025 data only (decision 167); every old link opens 2025-fixed with its place and settings ----
-import { pageRelease, inputsFor, SITE_RELEASE, DATA_RELEASE, DATA_LABEL } from '../src/state.js';
+import * as stateModule from '../src/state.js';
+import { pageRelease, inputsFor, SITE_RELEASE, DATA_RELEASE } from '../src/state.js';
 import fs from 'node:fs';
 
-test('the site has one release, 2025-fixed, labelled 2025 data', () => {
+test('the site has one release, 2025-fixed, and no data label (decision 171: nothing implies other data sets)', () => {
   assert.equal(SITE_RELEASE, '2025-fixed');
   assert.deepEqual(Object.values(DATA_RELEASE), ['2025-fixed']);
-  assert.deepEqual(DATA_LABEL, { '2025-fixed': '2025 data' });
+  assert.ok(!('DATA_LABEL' in stateModule), 'a data label is exported again');
+});
+
+test('a link\u2019s activity level is a whole level, as the model reads only 1, 2 or 3 (B164)', () => {
+  assert.equal(decodeState('#z=1&o=activity:2.4', [1]).overrides.activity, 2);
+  assert.equal(decodeState('#z=1&o=activity:2.5', [1]).overrides.activity, 3);
+  assert.equal(decodeState('#z=1&o=activity:9', [1]).overrides.activity, 3);
 });
 
 test('an empty address and a link with no r open 2025-fixed as they are', () => {
