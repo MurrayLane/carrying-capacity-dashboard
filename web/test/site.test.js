@@ -133,3 +133,11 @@ test('phone: the scenario and diet rows wrap instead of scrolling sideways', () 
   assert.match(phone, /\.scen-row \{ flex-wrap: wrap;/);
   assert.doesNotMatch(phone, /\.scen-row \{[^}]*(nowrap|overflow-x)/);
 });
+
+test('public/404.html sends any unknown address, old links included, to the dashboard from the root (decision 178)', () => {
+  const html = read('public/404.html');
+  assert.doesNotMatch(html, /<script|style=|<style/i);
+  assert.match(html, /http-equiv="refresh" content="0; url=\/"/); assert.match(html, /<a href="\/">/);
+  assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';/);
+  assert.doesNotMatch(html, /href="(?!\/)[^"]*"/, 'every link starts at the root, so the page works at any depth');
+});

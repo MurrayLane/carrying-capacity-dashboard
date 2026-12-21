@@ -23,7 +23,7 @@ test('the policy blocks inline scripts and styles', () => {
 });
 
 test('every page carries the meta policy without frame-ancestors', () => {
-  for (const f of ['index.html', 'methods.html', 'public/about.html', 'public/changes.html', 'public/mockup.html']) {
+  for (const f of ['index.html', 'methods.html', 'public/404.html', 'public/about.html', 'public/changes.html', 'public/mockup.html']) {
     const html = readFileSync(new URL(f, root), 'utf8');
     const m = html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/);
     assert.ok(m, `${f} has a CSP meta tag`);
@@ -33,6 +33,6 @@ test('every page carries the meta policy without frame-ancestors', () => {
 
 test('every built page carries the meta policy (when a build exists)', { skip: !existsSync(new URL('dist/index.html', root)) }, () => {
   const pages = readdirSync(new URL('dist/', root)).filter(f => f.endsWith('.html')).sort();
-  assert.deepEqual(pages, ['about.html', 'changes.html', 'index.html', 'methods.html', 'mockup.html']);
+  assert.deepEqual(pages, ['404.html', 'about.html', 'changes.html', 'index.html', 'methods.html', 'mockup.html']);
   for (const f of pages) assert.match(readFileSync(new URL(`dist/${f}`, root), 'utf8'), /http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';/, f);
 });
