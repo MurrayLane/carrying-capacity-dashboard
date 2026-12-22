@@ -10,6 +10,7 @@ import help from './data/help.json';
 import zonesUrl from './data/zones.json?url';
 import townsData from './data/towns.json';
 import placesUrl from './data/places.json?url';
+import { withBuild } from './model/build-id.js';
 import { ModelClient } from './model/client.js';
 import { makePicker } from './ui/picker.js';
 import { makeLocator } from './ui/locator.js';
@@ -49,7 +50,7 @@ const chevron = () => { const NS = 'http://www.w3.org/2000/svg'; const s = docum
 
 export async function mountDashboard(root) {
   const base = new URL(import.meta.env.BASE_URL, location.href).href;
-  const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
+  const getJson = async url => { const r = await fetch(withBuild(url)); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); };
   const [data, geo] = await Promise.all([getJson(`${base}data/${SITE_RELEASE}/regions.json`), getJson(zonesUrl)]);
   const towns = townsData.towns;
 

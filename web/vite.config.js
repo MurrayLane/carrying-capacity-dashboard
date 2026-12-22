@@ -17,8 +17,11 @@ const publishedData = () => {
 };
 
 // Relative base so the same build works under github.io/<repo>/ and on a custom domain.
+// Each publish asks for the data files under a new query, so a browser never reuses a copy or a forward it
+// remembered from an earlier publish (decision 181: phones kept a forward to the old address).
 export default defineConfig({
   base: './',
+  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   worker: { format: 'es' },
   plugins: [publishedData()],
   build: {

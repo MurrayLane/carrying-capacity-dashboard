@@ -2,6 +2,7 @@
 // It yields between jobs through a MessageChannel (setTimeout clamps to 4 ms once nested, about 200 ms over 53 regions),
 // and it reports how long a batch took inside the worker, so the page can choose between live and on-release updates.
 import { Evaluator } from './evaluator.js';
+import { withBuild } from './build-id.js';
 let ev = null, regions = null, latestGen = 0;
 const ch = new MessageChannel(); const waiting = [];
 ch.port1.onmessage = () => waiting.shift()?.();
@@ -10,7 +11,7 @@ self.onmessage = async e => {
   const m = e.data;
   try {
     if (m.type === 'init') {
-      const [model, reg] = await Promise.all(['model.json', 'regions.json'].map(f => fetch(`${m.base}data/${m.release}/${f}`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); })));
+      const [model, reg] = await Promise.all(['model.json', 'regions.json'].map(f => fetch(withBuild(`${m.base}data/${m.release}/${f}`)).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); })));
       ev = new Evaluator(model); regions = reg.regions;
       self.postMessage({ type: 'ready' });
     } else if (m.type === 'evaluate') {

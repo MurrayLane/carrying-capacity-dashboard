@@ -141,3 +141,10 @@ test('public/404.html sends any unknown address, old links included, to the dash
   assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';/);
   assert.doesNotMatch(html, /href="(?!\/)[^"]*"/, 'every link starts at the root, so the page works at any depth');
 });
+
+test('data files are asked for under the build id, so a remembered forward or copy is never reused (decision 181)', async () => {
+  const { withBuild, BUILD_ID } = await import('../src/model/build-id.js');
+  assert.equal(BUILD_ID, 'dev'); assert.equal(withBuild('data/x.json'), 'data/x.json?v=dev'); assert.equal(withBuild('a.json?u=1'), 'a.json?u=1&v=dev');
+  assert.match(read('src/dashboard.js'), /fetch\(withBuild\(url\)\)/); assert.match(read('src/model/worker.js'), /fetch\(withBuild\(/);
+  assert.match(read('vite.config.js'), /__BUILD_ID__: JSON\.stringify\(/);
+});
